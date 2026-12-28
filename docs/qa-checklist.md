@@ -1,0 +1,40 @@
+# Erra release checklist
+
+Run [repository checks](../README.md) and then validate each adopting app's actual production entry point using synthetic data. Record app commit, exact Erra version/commit, browser, viewport, theme, result and deliberate [exceptions](adoption.md). PASS means observed; NOT RUN means unverified. A design review or screenshot alone cannot prove behavior.
+
+## Automated standard checks
+
+- [ ] `node scripts/check.mjs` passes: canonical token shape, explicit required dimensions/types and contrast pairs, deterministic CSS equality, local document/example links and CSS token references.
+- [ ] CI runs on PR/main with read-only permissions and no dependencies. Generated CSS is tracked.
+- [ ] No public personal data, secrets, borrowed product logic, remote font/token URLs or new runtime dependencies.
+
+## Actual browser matrix
+
+| Case | Required checks |
+|---|---|
+| 1440px and 1200px desktop | Content max 1200 **including** gutters; common header, nav and utility alignment; no gaps caused by fake spacers; KPI and dialog geometry |
+| 960px and 768px | Natural fit transitions including More; long brand/status/labels and locale; no overlap or truncated nav |
+| 390px and 320px | 16px compact gutters, 76px baseline header, ≥44px controls, bottom dock and More accessibility, safe-area/scroll clearance and readable input text |
+| Short viewport / 200% browser zoom | Reflow as space changes; no clipping or focus hidden by headers/docks; modal content/action access |
+| Light and dark, all app accents | Text/controls/status contrast, selection neutral, real semantic color; no flicker/blank mount |
+| Fine and coarse pointer | Real targets ≥44px on touch, hover pointer/feedback for actionable controls, disabled controls not actionable |
+
+### Measurements and hierarchy
+- [ ] Inspect computed box sizes against [tokens](../tokens.json). Header and content share frame; nav is centered when fit and never collides with utilities. Confirm font and sizes, radius/padding separately, card gaps and KPI minimums; necessary content can grow.
+- [ ] Test 2–5, many, long and localized destinations; overflow preserves order and current state. Complex sidebar only when justified. No shrinking text or inaccessible hidden item. All destinations reachable.
+- [ ] Long title, tags, amount and file status wrap or fit appropriately; no whole-page horizontal scroll. No important content behind floating nav. Table headers/labels, fields and actions remain meaningful at 320px.
+- [ ] 560px standard welcome/dialog fits desktop; mobile responds to short/keyboard viewport, footer reachable; 16px input text. Document task-specific exceptions.
+
+### Interaction, accessibility and safety
+- [ ] Keyboard Tab/Shift+Tab, Enter/Space, Escape; actual buttons/links, one current destination, accessible names and visible focus. More, settings and file menus open separately and restore focus upon close; modal traps/restores focus.
+- [ ] Text contrast ≥4.5:1; focus and meaningful non-text controls ≥3:1 against adjacent colors. Semantic status/chart data uses text or shape too. Test actual colors, including app overrides, not just reference pairs.
+- [ ] Respect reduced motion, font scaling and system/explicit theme. Validate focus scroll, touch targets, coarse pointer and disabled states; test with assistive tech where available.
+- [ ] No fake actions, invented data or unnecessary decoration. Empty, no-result, loading, save success, warning, validation, error and recovery states are distinct and truthful.
+- [ ] Actual file operations (when supported), close/switch/cancel/resume, import/export and failure states preserve data; browser refresh resumes safely; direct-file permissions are explicit. Old session/URL upgrades and app-scoped recovery preserve sibling data. Use each app's own tests for storage/schema/business rules.
+- [ ] No unintended outbound requests, stale assets or startup blank screen. Verify production build, CSP, actual base path and existing browser profile. Do not claim native OS picker, physical mobile or screen-reader coverage simulated by automated viewport tests.
+
+## Evidence record
+
+List each passed, failed or not-run check and exact artifact/command. Use real screenshots when useful, but record measured geometry, focus/interaction and data checks separately. Resolve blockers or obtain explicit owner approval for a justified exception. Never waive data-safety or accessibility blockers to claim parity.
+
+The [baseline report](baseline-validation.md) records actual existing app source/audit status, not a blanket certification.
