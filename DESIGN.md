@@ -1,6 +1,6 @@
-# Erra design contract · v1.0.0
+# Erra design contract · v1.1.0
 
-Erra is the shared **UI/UX signature**, not a shared product specification. Use it for every new Erra app and gradual adoption in existing ones. Numeric/color values in [tokens.json](tokens.json) are canonical; [tokens.css](tokens.css) is generated from them. Component behavior is defined here and in the [component](docs/components.md) and [navigation](docs/navigation.md) contracts. See [adoption](docs/adoption.md) for intentional exceptions.
+Erra is the shared **UI/UX signature**, not a shared product specification. Use it for every new Erra app and gradual adoption in existing ones. The additive pattern specification is v1.1.0; the token contract remains v1.0.0 unchanged. Numeric/color values in [tokens.json](tokens.json) are canonical; [tokens.css](tokens.css) is generated from them. Component behavior is defined here and in the [component](docs/components.md) [interaction-pattern](docs/patterns.md) and [navigation](docs/navigation.md) contracts. See [adoption](docs/adoption.md) for intentional exceptions.
 
 ## 1. Design intent
 

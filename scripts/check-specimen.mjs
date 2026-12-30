@@ -45,7 +45,7 @@ async function geometry(target=p,extra={}) {
     return {width:innerWidth,height:innerHeight,layout,theme:document.documentElement.dataset.theme,brand:document.documentElement.dataset.brand,
       overflow:document.documentElement.scrollWidth>innerWidth,header:r(q('.header-inner')),frame:r(q('.workspace')),nav:r(nav),main:r(q('main')),brandBox:r(q('.brand')),utilities:r(q('.utilities')),kpi:r(q('.kpi')),heading:r(q('h1')),
       gutter:parseFloat(getComputedStyle(q('.workspace')).paddingLeft),figure:parseFloat(getComputedStyle(q('.figure')).fontSize),
-      label:parseFloat(getComputedStyle(nav.querySelector('button')).fontSize),font:document.fonts.check("14px 'Plus Jakarta Sans'"),
+      label:parseFloat(getComputedStyle(nav.querySelector('button')).fontSize),font:document.fonts.check("14px 'Plus Jakarta Sans'") && [...document.fonts].some(f=>f.family.replaceAll("'",'')==='Plus Jakarta Sans' && f.status==='loaded') && getComputedStyle(document.body).fontFamily.includes('Plus Jakarta Sans'),
       direct:direct.map(x=>({id:x.dataset.destination,...r(x),overflow:x.scrollWidth>x.clientWidth+1})),
       controls:[...q('#utilities').querySelectorAll(':scope > button, :scope > div > button')].map(r),
       navActive:nav.querySelector('[aria-current=page]')?getComputedStyle(nav.querySelector('[aria-current=page]')).backgroundColor:null,
@@ -134,7 +134,7 @@ try {
     const row=await geometry(p,{destinations:'8',brand})
     assert.equal(row.accent,{finerra:'rgb(245, 184, 46)',gimerra:'rgb(255, 138, 76)',filmerra:'rgb(167, 139, 250)'}[brand])
   }
-  await b('File example · sample draft').click()
+  await b('File example · sample file').click()
   const download=p.waitForEvent('download')
   await b('Download example JSON').click()
   const file=await download;assert.equal(file.suggestedFilename(),'example-data.json')

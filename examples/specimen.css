@@ -38,7 +38,7 @@ button:disabled { cursor: not-allowed; opacity: .55; }
   border: 1px solid var(--erra-color-control-border); background: var(--erra-color-surface); font-weight: var(--erra-typography-weight-medium); white-space: nowrap;
 }
 .utility:hover, .secondary:hover { background: var(--erra-color-subtle); }
-.primary { background: var(--erra-accent); color: var(--erra-accent-ink); border-color: var(--erra-accent); font-weight: var(--erra-typography-weight-semibold); }
+.primary { background: var(--erra-accent); color: var(--erra-accent-ink); border: 0; font-weight: var(--erra-typography-weight-semibold); }
 .primary:hover { box-shadow: inset 0 0 0 2px var(--erra-accent-ink); }
 .icon-button { padding: 0; width: var(--specimen-control); flex: 0 0 var(--specimen-control); }
 .status-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--erra-color-info); flex: none; }
