@@ -2,7 +2,7 @@
 
 Open [index.html](index.html) in a modern browser directly from the checked-out repository. No server, package install or network is required. The reference is an intentionally small synthetic specimen, not a new Erra application or reusable JavaScript runtime. It consumes the generated [tokens.css](../tokens.css) and supports settings for theme and accent, a genuine file example download, a temporary Add item dialog, peer/overflow navigation and an intentional grouped workspace sidebar. No app storage or personal data is touched.
 
-Use the navigation pattern controls to choose 3, 4, 5, 8 or long-label destinations. Resize through 1440, 1200, 960, 768, 390 and 320px. Select an overflow item, reopen More, press Escape and verify current state/focus. Switch light/dark and each accent. Add a sample item or cancel, check focus and ensure the small viewport dialog actions remain reachable. Download example JSON if desired. Reload simply resets the demonstration.
+Use the navigation pattern controls to choose 1–5, 8, long/localized labels or the Finerra five-destination arrangement. Verify no more than four direct bar controls including More; the roomy five-plus cases always show three direct choices plus More. Finerra shows Overview, Wealth, Self-Debt and More; Self-Plan and Insights stay inside More. The intentional grouped desktop sidebar is distinct from a horizontal bar. Resize through 1440, 1200, 960, 768, 390 and 320px. Select an overflow item, reopen More, press Escape and verify current state/focus. Switch light/dark and each accent. Add a sample item or cancel, check focus and ensure the small viewport dialog actions remain reachable. Download example JSON if desired. Reload simply resets the demonstration.
 
 ## Interaction patterns
 

@@ -1,5 +1,11 @@
 # Changelog
 
+## Unpublished navigation bar refinement
+
+- Both horizontal navigation bars max out at four visible items including More; five or more use at most three stable priority destinations plus More.
+- The new machine-readable bar policy supersedes the legacy v1.0 desktop maximum only as presentation behavior; token files stay byte-identical. Dedicated grouped sidebars remain distinct.
+- Extended actual specimen tests for one through four, five-plus, long/localized and the Finerra order; no application or runtime dependency changes.
+
 ## Unpublished onboarding/accessibility follow-up to 1.1.0
 
 - Clarify supported file setup, unsupported/recovery copy, accessible utility disclosures, landmark/focus and save/error feedback contracts.

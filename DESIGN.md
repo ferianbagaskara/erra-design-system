@@ -59,7 +59,7 @@ Default to the user's OS preference for a new visitor, permit explicit light/dar
 
 Use an airy, normally non-sticky header, brand at left, genuinely centered navigation when it fits, utilities at right. Group settings, file status and page actions separately from top-level destinations. Never tuck settings or file operations into `More` merely because the nav is crowded. Use clear accessible names on icon-only actions and honest status labels.
 
-A shallow app with 2–5 short destinations uses the centered pill. More or long labels use a prioritized `More` overflow rather than reduced text. Persistent grouped navigation is reserved for genuinely hierarchical or complex apps. Compact shell uses a floating bottom dock and More where needed. The [navigation contract](docs/navigation.md) gives the fit algorithm, menu behavior, focus, active-state and safe-area rules.
+Both the desktop header bar and mobile bottom bar show at most four visible items including More. One to four natural peer destinations may show in full when they fit; five or more require at most three stable primary destinations plus More. If space is insufficient, move further destinations into More rather than shrinking labels. A genuinely grouped dedicated sidebar is a separate documented pattern; its mobile-bar fallback follows the same four-item cap. The [navigation contract](docs/navigation.md) gives the fit algorithm, menu behavior, focus, active-state and safe-area rules.
 
 ## 6. Interaction and recovery
 

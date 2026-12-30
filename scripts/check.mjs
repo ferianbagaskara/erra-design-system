@@ -16,12 +16,16 @@ const keys = (object, required, label) => equal(Object.keys(object).sort(), [...
 
 keys(tokens, ['schemaVersion','version','layout','navigation','control','typography','themes','brands'], 'token top-level structure')
 equal(tokens.schemaVersion, 1, 'token schema version')
-keys(standard, ['schemaVersion','version','tokenVersion','status','patterns'], 'standard metadata')
+keys(standard, ['schemaVersion','version','tokenVersion','status','patterns','navigation'], 'standard metadata')
 equal(standard.schemaVersion, 1, 'standard schema')
 equal(standard.version, '1.1.0', 'additive standard version')
 equal(standard.tokenVersion, tokens.version, 'declared token contract')
 equal(tokens.version, '1.0.0', 'unchanged token contract version')
 equal(standard.status, 'review-candidate', 'truthful release status')
+equal(standard.navigation, {maxVisibleBarItems:4,moreCountsAsItem:true,overflowDirectLimit:3,legacyV1DesktopMaxItems:'compatibility-ceiling-only'}, 'authoritative visible-bar policy')
+equal(standard.navigation.overflowDirectLimit, standard.navigation.maxVisibleBarItems-1, 'More is one of four slots')
+check(standard.navigation.maxVisibleBarItems <= tokens.navigation['max-items-desktop'] && standard.navigation.maxVisibleBarItems <= tokens.navigation['max-items-mobile'], 'policy respects legacy compatibility ceilings')
+check((await readFile(resolve(root,'examples/index.html'),'utf8')).includes(`data-max-visible-bar-items="${standard.navigation.maxVisibleBarItems}"`), 'standalone specimen matches authoritative policy')
 check(/^\d+\.\d+\.\d+$/.test(tokens.version), 'semantic version')
 
 // Explicit v1 contract assertions. These deliberately catch accidental drift,
@@ -37,6 +41,7 @@ const geometry = {
   navigation: {
     'dock-desktop':'50px','dock-mobile':'62px','dock-padding-desktop':'4px','dock-padding-mobile':'6px','dock-border':'1px',
     'item-desktop':'40px','item-mobile':'48px','item-gap':'2px','outer-gap':'16px','bottom-offset':'12px',
+    // Frozen v1.0 artifact values only; the active bar policy above is four.
     'max-items-desktop':5,'max-items-mobile':4,
   },
   control: {
@@ -113,7 +118,7 @@ for (const group of ['layout','navigation','control','typography']) {
 for (const role of commonRoles) check(declared.has('--erra-color-'+role),'missing theme mapping '+role)
 for (const role of ['accent','accent-ink']) check(declared.has('--erra-'+role),'missing brand role '+role)
 
-const required=['standard.json','docs/patterns.md','docs/repository-layout.md','docs/validation-v1.1.md','examples/patterns.html','examples/patterns.css','examples/select-control.css','examples/patterns.js','scripts/check-patterns.mjs','tests/fixtures/pattern-contracts.json','tests/browser/package-lock.json','README.md','DESIGN.md','AGENTS.md','CHANGELOG.md','docs/components.md','docs/navigation.md','docs/adoption.md','docs/qa-checklist.md','docs/baseline-validation.md','examples/README.md','examples/index.html','examples/specimen.css','examples/specimen.js','examples/fonts/OFL.txt','scripts/check-specimen.mjs','.github/workflows/verify.yml']
+const required=['standard.json','docs/patterns.md','docs/repository-layout.md','docs/validation-v1.1.md','examples/patterns.html','examples/patterns.css','examples/select-control.css','examples/patterns.js','scripts/check-patterns.mjs','tests/fixtures/pattern-contracts.json','tests/fixtures/navigation-contracts.json','tests/browser/package-lock.json','README.md','DESIGN.md','AGENTS.md','CHANGELOG.md','docs/components.md','docs/navigation.md','docs/adoption.md','docs/qa-checklist.md','docs/baseline-validation.md','examples/README.md','examples/index.html','examples/specimen.css','examples/specimen.js','examples/fonts/OFL.txt','scripts/check-specimen.mjs','.github/workflows/verify.yml']
 for (const path of required) { await access(resolve(root,path)); assertions++ }
 for (const path of ['README.md','DESIGN.md','CHANGELOG.md']) check((await readFile(resolve(root,path),'utf8')).includes(standard.version),path+' version')
 check((await readFile(resolve(root,'examples/index.html'),'utf8')).includes('Erra v'+standard.version),'specimen version')
@@ -157,6 +162,10 @@ for (const path of ['examples/patterns.js','scripts/check-patterns.mjs']) execFi
 const fixture=JSON.parse(await readFile(resolve(root,'tests/fixtures/pattern-contracts.json'),'utf8'))
 equal(fixture.standardVersion,standard.version,'fixture standard version')
 equal(fixture.welcome.maxWidth,parseFloat(tokens.layout['dialog-max-width']),'fixture welcome width')
+const navigationFixture = JSON.parse(await readFile(resolve(root,'tests/fixtures/navigation-contracts.json'),'utf8'))
+equal(navigationFixture.maxVisibleBarItems,standard.navigation.maxVisibleBarItems,'navigation fixture policy')
+equal(navigationFixture.finerra.priorityLabels,['Overview','Wealth','Self-Debt','More'],'Finerra stable primary bar')
+equal(navigationFixture.finerra.overflowLabels,['Self-Plan','Insights'],'Finerra ordered overflow')
 execFileSync(process.execPath,['--check',resolve(root,'examples/specimen.js')])
 execFileSync(process.execPath,['--check',resolve(root,'scripts/check-specimen.mjs')])
 console.log(`Erra ${standard.version} (tokens ${tokens.version}): PASS — ${assertions} contract assertions, ${declared.size} unique CSS token names, ${linkCount} local links, ${tokenRefs} token references.`)

@@ -14,6 +14,9 @@ try {
   throw new Error('Browser QA needs a local playwright-core module. Set PLAYWRIGHT_MODULE to its index.mjs path, and CHROMIUM_PATH if needed.',{cause:error})
 }
 const root=fileURLToPath(new URL('../',import.meta.url))
+const contract=JSON.parse(await readFile(resolve(root,'tests/fixtures/navigation-contracts.json'),'utf8'))
+const policy=JSON.parse(await readFile(resolve(root,'standard.json'),'utf8')).navigation
+assert.equal(contract.maxVisibleBarItems,policy.maxVisibleBarItems)
 const url=pathToFileURL(resolve(root,'examples/index.html')).href
 const out=resolve(root,'.local/specimen-qa')
 await mkdir(out,{recursive:true})
@@ -46,7 +49,9 @@ async function geometry(target=p,extra={}) {
       overflow:document.documentElement.scrollWidth>innerWidth,header:r(q('.header-inner')),frame:r(q('.workspace')),nav:r(nav),main:r(q('main')),brandBox:r(q('.brand')),utilities:r(q('.utilities')),kpi:r(q('.kpi')),heading:r(q('h1')),
       gutter:parseFloat(getComputedStyle(q('.workspace')).paddingLeft),figure:parseFloat(getComputedStyle(q('.figure')).fontSize),
       label:parseFloat(getComputedStyle(nav.querySelector('button')).fontSize),font:document.fonts.check("14px 'Plus Jakarta Sans'") && [...document.fonts].some(f=>f.family.replaceAll("'",'')==='Plus Jakarta Sans' && f.status==='loaded') && getComputedStyle(document.body).fontFamily.includes('Plus Jakarta Sans'),
-      direct:direct.map(x=>({id:x.dataset.destination,...r(x),overflow:x.scrollWidth>x.clientWidth+1})),
+      direct:direct.map(x=>({id:x.dataset.destination,text:x.textContent,...r(x),overflow:x.scrollWidth>x.clientWidth+1||x.querySelector('span').scrollWidth>x.querySelector('span').clientWidth+1,current:x.getAttribute('aria-current'),active:x.dataset.active==='true'})),
+      hidden:[...nav.querySelectorAll('#more-panel button')].map(x=>({id:x.dataset.destination,text:x.textContent,current:x.getAttribute('aria-current')})),
+      moreName:nav.querySelector('[data-destination=more]')?.getAttribute('aria-label')??null,currentName:q('#view-heading').textContent,
       controls:[...q('#utilities').querySelectorAll(':scope > button, :scope > div > button')].map(r),
       navActive:nav.querySelector('[aria-current=page]')?getComputedStyle(nav.querySelector('[aria-current=page]')).backgroundColor:null,
       accent:getComputedStyle(q('#new-item')).backgroundColor,
@@ -66,25 +71,40 @@ async function geometry(target=p,extra={}) {
     fail(Math.abs(row.nav.width/2+row.nav.x-row.header.width/2-row.header.x)<=1,'Nav not centered '+label)
     fail(row.brandBox.right<=row.nav.left+1 && row.nav.right<=row.utilities.left+1,'Dock overlaps header '+label)
     fail(row.nav.height===50 || extra.coarse&&row.nav.height>=50,'Desktop dock height '+label+' actual '+row.nav.height)
-    fail(row.direct.length<=5 && row.direct.every(x=>x.height>=40-0.1),'Desktop count/target '+label)
+    fail(row.direct.length<=policy.maxVisibleBarItems && row.direct.every(x=>x.height>=40-0.1),'Desktop count/target '+label)
     fail(row.label===14,'Desktop nav typography '+label)
   } else if(row.layout==='mobile'){
     fail(row.nav.height>=62&&row.nav.bottom<=row.height+1&&row.nav.left>=0&&row.nav.right<=row.width,'Mobile dock geometry '+label)
-    fail(row.direct.length<=4&&row.direct.every(x=>x.height>=44&&x.width>=44),'Mobile item targets/count '+label)
+    fail(row.direct.length<=policy.maxVisibleBarItems&&row.direct.every(x=>x.height>=44&&x.width>=44),'Mobile item targets/count '+label)
     fail(row.label===12,'Mobile labels '+label)
     fail(row.controls.every(x=>x.height>=44&&x.width>=44),'Mobile utility touch '+label)
     fail(row.figure===24,'Compact KPI '+label)
+  }
+  const expected=contract.labels[extra.destinations]
+  if(expected){
+    const visible=row.direct.map(item=>item.text), remaining=row.hidden.map(item=>item.text), overflow=visible.at(-1)==='More'
+    const directNames=overflow?visible.slice(0,-1):visible
+    fail(JSON.stringify([...directNames,...remaining])===JSON.stringify(expected),'Stable priority prefix and all destinations exactly once '+label)
+    if(row.layout==='sidebar') fail(!overflow&&directNames.length===expected.length,'Dedicated sidebar remains grouped, not a horizontal bar '+label)
+    else {
+      fail(visible.length<=policy.maxVisibleBarItems,'Both bars enforce authoritative cap '+label)
+      if(expected.length>policy.maxVisibleBarItems) fail(overflow&&directNames.length<=policy.overflowDirectLimit,'Five-plus always overflow '+label)
+      if(overflow) fail(remaining.length>0,'More represents actual remaining destinations '+label)
+      const active=expected.indexOf(row.currentName)
+      if(active>=directNames.length) fail(overflow&&row.direct.at(-1).active&&row.moreName==='More, current destination '+row.currentName&&row.hidden.filter(x=>x.current==='page').length===1,'Hidden active context '+label)
+      else fail(row.direct.filter(x=>x.current==='page').length===1&&!row.direct.at(-1).active,'One direct active destination '+label)
+    }
   }
   return row
 }
 try {
   await p.goto(url)
   await p.evaluate(()=>document.fonts.ready)
-  for(const width of [1440,1200,960,768,390,320]){
+  for(const width of contract.viewportWidths){
     await p.setViewportSize({width,height:width<=390?760:900});await settle()
     for(const t of ['light','dark']){
       await theme(t)
-      for(const n of ['3','4','5','8','long']){
+      for(const n of contract.cases){
         await p.locator('#destinations').selectOption(n);await settle()
         const row=await geometry(p,{destinations:n})
         if(width===1440&&n==='4'){
@@ -93,13 +113,35 @@ try {
           fail(row.figure===30,'Desktop figure font')
           await p.screenshot({path:out+'/'+width+'-'+t+'.png'})
         }
-        if(width===1440&&n==='5') fail(row.layout==='desktop'&&row.direct.length===5&&row.direct.every(item=>item.id!=='more'),'Five short destinations should fit without More')
+        if(width===1440&&['1','2','3','4'].includes(n)) fail(row.layout==='desktop'&&row.direct.length===Number(n)&&row.hidden.length===0,'One to four short choices fit without More')
+        if(width===1440&&['5','8','finerra'].includes(n)) fail(row.layout==='desktop'&&row.direct.length===4&&row.direct.at(-1).id==='more','Five-plus short choices must use three direct choices and More')
+        if(width===320&&n==='long-four') fail(row.direct.at(-1).id==='more'&&row.hidden.length>0,'Four long choices overflow when measured space cannot fit them')
         if(width===390&&n==='8') await p.screenshot({path:out+'/'+width+'-'+t+'-more.png'})
       }
     }
   }
+  // Finerra's exact stable priority order; selecting overflow never promotes it.
+  for(const width of [1440,390,320]) for(const t of ['light','dark']){
+    await p.setViewportSize({width,height:width<400?568:900});await theme(t);await p.locator('#destinations').selectOption('finerra');await settle()
+    const visible=await p.locator('#primary-nav > button').allTextContents()
+    assert.equal(visible.at(-1),'More'); assert.deepEqual(visible.slice(0,-1),contract.finerra.priorityLabels.slice(0,visible.length-1))
+    if(width>=390)assert.deepEqual(visible,contract.finerra.priorityLabels)
+    const trigger=p.locator('#primary-nav > button[data-destination=more]');await trigger.focus();await p.keyboard.press('Enter');assert(await trigger.evaluate(n=>document.activeElement===n));
+    await p.keyboard.press('Tab');assert(await p.locator('#more-panel button').first().evaluate(n=>document.activeElement===n));await p.keyboard.press('Shift+Tab');assert(await trigger.evaluate(n=>document.activeElement===n));
+    const overflowNames=await p.locator('#more-panel button').allTextContents();assert.deepEqual(overflowNames.slice(-2),contract.finerra.overflowLabels)
+    await b('Self-Plan').click();assert.deepEqual(await p.locator('#primary-nav > button').allTextContents(),visible);assert.equal(await trigger.getAttribute('aria-label'),'More, current destination Self-Plan');assert(await trigger.evaluate(n=>document.activeElement===n));
+    await p.keyboard.press('Enter');assert.equal(await b('Self-Plan').getAttribute('aria-current'),'page');await b('Insights').click();assert.deepEqual(await p.locator('#primary-nav > button').allTextContents(),visible);assert.equal(await trigger.getAttribute('aria-label'),'More, current destination Insights');
+    await p.keyboard.press('Enter');assert.equal(await b('Insights').getAttribute('aria-current'),'page');if(width===390)await p.screenshot({path:out+`/finerra-${width}-${t}-more-open.png`});await p.keyboard.press('Escape');assert(await trigger.evaluate(n=>document.activeElement===n));
+    await geometry(p,{destinations:'finerra',selectedOverflow:true});await p.screenshot({path:out+`/finerra-${width}-${t}.png`})
+  }
+  // Reduced CSS viewport is the honest reflow equivalent of 200% browser zoom;
+  // headless shell does not expose browser chrome's actual zoom controls.
+  for(const t of ['light','dark']){
+    await p.setViewportSize({width:640,height:450});await theme(t)
+    for(const n of ['finerra','localized','long']){await p.locator('#destinations').selectOption(n);await settle();await geometry(p,{destinations:n,zoomEquivalent:'1280x900 at 200% CSS reflow'})}
+  }
   await p.setViewportSize({width:1440,height:900});await p.locator('#destinations').selectOption('8');await settle()
-  await b('More').click()
+  await p.locator('#primary-nav > button[data-destination=more]').click()
   await b('Archive').click()
   assert.equal(await p.locator('#view-heading').innerText(),'Archive')
   const more=p.getByRole('button',{name:'More, current destination Archive',exact:true})
@@ -173,7 +215,9 @@ try {
   // Coarse-pointer context; the local file specimen has no remote requests.
   const touch=await browser.newContext({viewport:{width:390,height:760},hasTouch:true,isMobile:true})
   const tp=await touch.newPage();await tp.goto(url);await tp.evaluate(()=>document.fonts.ready)
-  await geometry(tp,{coarse:true});await touch.close()
+  await geometry(tp,{coarse:true});await tp.locator('#destinations').selectOption('finerra'); await tp.waitForFunction(()=>document.querySelector('#primary-nav > button[data-destination=more]'));
+  await tp.locator('#primary-nav > button[data-destination=more]').tap();await tp.getByRole('button',{name:'Self-Plan',exact:true}).tap();
+  const tapMore=tp.getByRole('button',{name:'More, current destination Self-Plan',exact:true});assert(await tapMore.isVisible());await tapMore.tap();assert.equal(await tp.getByRole('button',{name:'Self-Plan',exact:true}).getAttribute('aria-current'),'page');await tp.keyboard.press('Escape');await geometry(tp,{coarse:true,destinations:'finerra',tapOverflow:true});await touch.close()
   assert.deepEqual(errors,[])
   assert.deepEqual(issues,[])
   console.log('PASS',results.length,'measured specimen configurations; More, active overflow, sidebar, Escape/focus, download, dialog, transient sample, coarse pointer.')
