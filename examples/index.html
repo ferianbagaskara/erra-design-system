@@ -7,6 +7,7 @@
   <title>Erra · Component specimen</title>
   <link rel="stylesheet" href="../tokens.css">
   <link rel="stylesheet" href="specimen.css">
+  <link rel="stylesheet" href="select-control.css">
   <script src="specimen.js" defer></script>
 </head>
 <body>
@@ -17,11 +18,11 @@
       <div id="desktop-slot"></div>
       <div class="utilities" id="utilities">
         <div class="utility-anchor">
-          <button type="button" class="utility status-control" id="file-trigger" aria-label="File example · sample draft" aria-expanded="false" aria-controls="file-panel">
-            <span class="status-dot" aria-hidden="true"></span><span class="status-text">Sample draft</span><span class="chevron" aria-hidden="true">⌄</span>
+          <button type="button" class="utility status-control" id="file-trigger" aria-label="File example · sample file" aria-expanded="false" aria-controls="file-panel">
+            <span class="status-dot" aria-hidden="true"></span><span class="status-text">Sample file</span><span class="chevron" aria-hidden="true">⌄</span>
           </button>
           <section class="popover" id="file-panel" aria-label="File example" hidden>
-            <h2>example-data.json</h2><p class="meta status-line"><span class="status-dot" aria-hidden="true"></span>Local draft pattern · example only</p>
+            <h2>example-data.json</h2><p class="meta status-line"><span class="status-dot" aria-hidden="true"></span>Synthetic state · example only</p>
             <button type="button" class="secondary full" id="download-example">Download example JSON</button>
             <p class="meta">This specimen does not read or persist personal files.</p>
           </section>
@@ -33,9 +34,9 @@
           <section class="popover" id="settings-panel" aria-label="Settings" hidden>
             <h2>Appearance</h2>
             <label for="theme-choice">Theme</label>
-            <select id="theme-choice"><option value="light">Light</option><option value="dark">Dark</option></select>
+            <span class="select-control"><select id="theme-choice"><option value="light">Light</option><option value="dark">Dark</option></select><svg class="select-chevron" viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m4 6 4 4 4-4"/></svg></span>
             <label for="brand-choice">Accent preview</label>
-            <select id="brand-choice"><option value="finerra">Finerra · Marigold</option><option value="gimerra">Gimerra · Coral</option><option value="filmerra" selected>Filmerra · Lavender</option></select>
+            <span class="select-control"><select id="brand-choice"><option value="finerra">Finerra · Marigold</option><option value="gimerra">Gimerra · Coral</option><option value="filmerra" selected>Filmerra · Lavender</option></select><svg class="select-chevron" viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m4 6 4 4 4-4"/></svg></span>
           </section>
         </div>
         <button type="button" class="primary add-button" id="new-item" aria-label="Add sample item"><span aria-hidden="true">+</span><span class="action-text">Add item</span></button>
@@ -48,7 +49,7 @@
     <main id="main" tabindex="-1">
       <div class="page-heading">
         <h1 id="view-heading" tabindex="-1">Overview</h1>
-        <p class="meta specimen-label">Erra v1.0.0 · synthetic component specimen</p>
+        <p class="meta specimen-label">Erra v1.1.0 · synthetic component specimen</p>
       </div>
       <section class="metric-grid" aria-label="Example metric cards">
         <article class="card kpi"><h2>Items</h2><p class="figure" id="item-count">24</p><p class="meta">Illustrative total</p></article>
@@ -60,8 +61,8 @@
       <section class="card specimen-controls" aria-labelledby="specimen-controls-heading">
         <div class="section-heading"><h2 id="specimen-controls-heading">Navigation patterns</h2><p class="meta" id="mode-output" role="status">Centered pill</p></div>
         <div class="controls-grid">
-          <label>Destinations<select id="destinations"><option value="3">3 destinations</option><option value="4" selected>4 destinations</option><option value="5">5 short destinations</option><option value="8">8 destinations</option><option value="long">5 with long labels</option></select></label>
-          <label>Information architecture<select id="hierarchy"><option value="flat">Peer destinations</option><option value="grouped">Grouped workspace</option></select></label>
+          <label>Destinations<span class="select-control"><select id="destinations"><option value="3">3 destinations</option><option value="4" selected>4 destinations</option><option value="5">5 short destinations</option><option value="8">8 destinations</option><option value="long">5 with long labels</option></select><svg class="select-chevron" viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m4 6 4 4 4-4"/></svg></span></label>
+          <label>Information architecture<span class="select-control"><select id="hierarchy"><option value="flat">Peer destinations</option><option value="grouped">Grouped workspace</option></select><svg class="select-chevron" viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m4 6 4 4 4-4"/></svg></span></label>
         </div>
         <p class="meta">Resize the window, choose longer labels and select More. Settings and file example remain separate.</p>
       </section>

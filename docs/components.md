@@ -26,6 +26,9 @@ Use a clear search label, real selection controls, visible active filters and a 
 
 ## Welcome, file operations and feedback
 
+See [v1.1 interaction patterns](patterns.md) for exact welcome geometry, role boundaries, file-only states and inline-editing behavior. The broader v1.0 local-first wording below also covers other app models; current file-only Erra apps use browser storage for recovery only.
+
+
 Welcome is a centered 560px maximum card with a quiet, clear heading and real opening/creation/recovery actions where supported. No compulsory tutorial or fake file connection. Existing validated sessions reopen safely without welcome detours. File-backed apps distinguish Local draft, Saved to disk, Saving, Disk unsaved, conflict and error. A filename must be the real linked filename or a clearly identified backup/default name; never imply a link for a browser-only draft. Status uses semantic dots, not accent color. A compact utility menu may show filename and explicit backup, app-specific supported exchange tools, and close/switch; move advanced opening/recovery to a secondary accessible surface. Cancel/resume preserves current data; confirm destructive replacement. Never copy another app's AI/export feature merely for visual parity.
 
 Display feedback as a brief status/toast for non-blocking success (after actual completion), inline error for actionable failures, or recovery panel for data risk. Keep error and recovery visible until resolved. Loading must not be a blank page, and skeleton/placeholder must not look like confirmed personal data.

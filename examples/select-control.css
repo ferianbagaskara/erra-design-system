@@ -1,0 +1,9 @@
+/* Framed native selects: normalize only the closed control chrome. */
+.select-control { position: relative; display: block; min-width: 0; }
+.select-control > select { appearance: none; width: 100%; padding-inline-end: 32px; cursor: pointer; }
+.select-control > select:disabled { cursor: not-allowed; }
+.select-chevron { position: absolute; inset-inline-end: 10px; top: 50%; transform: translateY(-50%); width: 16px; height: 16px; pointer-events: none; }
+@media (forced-colors: active) {
+  .select-control > select { appearance: auto; padding-inline-end: 12px; }
+  .select-chevron { display: none; }
+}

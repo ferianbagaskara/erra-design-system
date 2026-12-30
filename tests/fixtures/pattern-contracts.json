@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "standardVersion": "1.1.0",
+  "viewports": [[1440, 900], [960, 800], [768, 800], [390, 844], [320, 568], [320, 480]],
+  "themes": ["light", "dark"],
+  "brands": ["finerra", "gimerra", "filmerra"],
+  "welcome": {
+    "maxWidth": 560,
+    "breakpointRem": 60,
+    "desktop": {"header":82,"gutter":24,"padding":20,"radius":24,"control":40,"outerPadding":32},
+    "compact": {"header":76,"gutter":16,"padding":16,"radius":16,"control":44,"outerPadding":24},
+    "heading": {"fontSize":20,"lineHeight":26,"fontWeight":"600"},
+    "subtitleGap":8,
+    "actionsGap":8,
+    "actionsTop":20,
+    "demoTop":20,
+    "demoPadding":16
+  }
+}

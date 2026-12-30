@@ -58,6 +58,9 @@ A deliberate exception is not a conformance failure; undocumented drift is. Don'
 
 ## Versioning
 
+[standard.json](../standard.json) versions the pattern specification independently from `tokens.json`. The additive v1.1.0 candidate keeps tokenVersion 1.0.0 and preserves both token files byte-for-byte, so existing copied tokens remain valid. New patterns require explicit app adoption and tests; the version does not certify production apps.
+
+
 Use semantic versions: major = incompatible contract or token changes; minor = additive tokens or patterns with prior behavior retained; patch = clarification/fix that preserves adoption contract (a changed visual value with material migration impact belongs in a reviewed major/minor as appropriate). In a token change, update [tokens.json](../tokens.json), regenerate [tokens.css](../tokens.css), update affected normative docs and [CHANGELOG](../CHANGELOG.md), run checks, review implications across each app. A breaking change includes migration notes. App repositories adopt a reviewed revision explicitly; no floating dependency or automatic cross-app deploy.
 
 The standard's baseline is frozen to source commits for reproducibility. Refresh that [report](baseline-validation.md) when a new audit is conducted; distinguish measured deployed behavior from source estimates. App parity is assessed by evidence, not by a version number.

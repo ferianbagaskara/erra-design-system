@@ -5,8 +5,10 @@ Run [repository checks](../README.md) and then validate each adopting app's actu
 ## Automated standard checks
 
 - [ ] `node scripts/check.mjs` passes: canonical token shape, explicit required dimensions/types and contrast pairs, deterministic CSS equality, local document/example links and CSS token references.
-- [ ] CI runs on PR/main with read-only permissions and no dependencies. Generated CSS is tracked.
+- [ ] CI runs core checks plus both browser regressions on PR/main with read-only permissions. Core validation is zero-dependency; browser QA uses locked development-only Playwright. Generated CSS is tracked.
 - [ ] No public personal data, secrets, borrowed product logic, remote font/token URLs or new runtime dependencies.
+
+- [ ] `node scripts/check-patterns.mjs` passes the measured visual/interaction contracts. Review screenshots, especially recovery and long labels; do not treat captures alone as regression assertions.
 
 ## Actual browser matrix
 
@@ -26,6 +28,8 @@ Run [repository checks](../README.md) and then validate each adopting app's actu
 - [ ] 560px standard welcome/dialog fits desktop; mobile responds to short/keyboard viewport, footer reachable; 16px input text. Document task-specific exceptions.
 
 ### Interaction, accessibility and safety
+
+- [ ] Framed native selects retain native form/keyboard behavior, theme border/surface across Chromium/Firefox/WebKit, full selected labels, and a system arrow under forced colors. The decorative chevron must not intercept clicks.
 - [ ] Keyboard Tab/Shift+Tab, Enter/Space, Escape; actual buttons/links, one current destination, accessible names and visible focus. More, settings and file menus open separately and restore focus upon close; modal traps/restores focus.
 - [ ] Text contrast ≥4.5:1; focus and meaningful non-text controls ≥3:1 against adjacent colors. Semantic status/chart data uses text or shape too. Test actual colors, including app overrides, not just reference pairs.
 - [ ] Respect reduced motion, font scaling and system/explicit theme. Validate focus scroll, touch targets, coarse pointer and disabled states; test with assistive tech where available.
