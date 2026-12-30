@@ -23,7 +23,7 @@ Run [repository checks](../README.md) and then validate each adopting app's actu
 
 ### Measurements and hierarchy
 - [ ] Inspect computed box sizes against [tokens](../tokens.json). Header and content share frame; nav is centered when fit and never collides with utilities. Confirm font and sizes, radius/padding separately, card gaps and KPI minimums; necessary content can grow.
-- [ ] Test 2–5, many, long and localized destinations; overflow preserves order and current state. Complex sidebar only when justified. No shrinking text or inaccessible hidden item. All destinations reachable.
+- [ ] Test one through four, five, many, long and localized destinations. Both horizontal bars have at most four total visible items including More; five or more use at most three direct plus More, and narrower fit may reduce that prefix. Selecting overflow never promotes it; More and its actual current item expose active context. A dedicated sidebar is separate and its mobile fallback still respects the cap. No shrinking, clipping or inaccessible hidden item.
 - [ ] Long title, tags, amount and file status wrap or fit appropriately; no whole-page horizontal scroll. No important content behind floating nav. Table headers/labels, fields and actions remain meaningful at 320px.
 - [ ] 560px standard welcome/dialog fits desktop; mobile responds to short/keyboard viewport, footer reachable; 16px input text. Document task-specific exceptions.
 

@@ -1,0 +1,100 @@
+{
+  "schemaVersion": 1,
+  "maxVisibleBarItems": 4,
+  "viewportWidths": [
+    1440,
+    1200,
+    960,
+    768,
+    390,
+    320
+  ],
+  "cases": [
+    "1",
+    "2",
+    "3",
+    "4",
+    "5",
+    "8",
+    "long-four",
+    "long",
+    "localized",
+    "finerra"
+  ],
+  "labels": {
+    "1": [
+      "Overview"
+    ],
+    "2": [
+      "Overview",
+      "Library"
+    ],
+    "3": [
+      "Overview",
+      "Library",
+      "Watchlist"
+    ],
+    "4": [
+      "Overview",
+      "Library",
+      "Watchlist",
+      "Insights"
+    ],
+    "5": [
+      "Overview",
+      "Library",
+      "Queue",
+      "Stats",
+      "Notes"
+    ],
+    "8": [
+      "Overview",
+      "Library",
+      "Watchlist",
+      "Insights",
+      "Collections",
+      "History",
+      "Reports",
+      "Archive"
+    ],
+    "long": [
+      "Overview",
+      "Personal library",
+      "Watching and reading list",
+      "Insights and reports",
+      "Collection management"
+    ],
+    "localized": [
+      "Ringkasan",
+      "Perpustakaan",
+      "Daftar tontonan",
+      "Wawasan",
+      "Koleksi"
+    ],
+    "finerra": [
+      "Overview",
+      "Wealth",
+      "Self-Debt",
+      "Self-Plan",
+      "Insights"
+    ],
+    "long-four": [
+      "Overview",
+      "Personal library",
+      "Watchlist",
+      "Insights and reports"
+    ]
+  },
+  "finerra": {
+    "priorityLabels": [
+      "Overview",
+      "Wealth",
+      "Self-Debt",
+      "More"
+    ],
+    "overflowLabels": [
+      "Self-Plan",
+      "Insights"
+    ]
+  }
+}

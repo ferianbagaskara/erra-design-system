@@ -45,3 +45,29 @@ This local candidate is based on reviewed v1.1 PR #2 head `5c8f29b4a7dc3c3ff3431
 | Supplemental axe-core 4.14.1 local scan | 20 light/dark navigation, welcome, unsupported, recovery and invalid-edit configurations at 320×480 and 1440×900. Initial two label-content-name violations for Add item resolved; retest zero detected rule violations. Six incomplete rule groups remained (non-text glyphs, covered text under popover, short numeric text, icon-only mobile name), not a full accessibility certification. Existing token contrast checks remain independent. |
 
 Tests used pinned Node 22.24.0, npm 10.9.9, locked Playwright Core 1.66.1 and matching Chrome for Testing headless shell 161.0.8219.4 with synthetic data. Supplemental axe injected local development script and WCAG 2/2.1 A/AA and 2.2 AA tags; it is a one-off audit, not a new runtime dependency or automatic CI claim. Browser matrix tests include actual 12/20px Chromium font preferences and 320px reflow; actual browser zoom, screen-reader/voice-control behavior, OS pickers, live app persistence and physical devices remain separate manual release checks. No remote writes.
+
+## Four-item navigation bar refinement
+
+Local candidate based on merged main `688e0ab3e2c655e868a782489a12350969c6979c` (PR #3, tree `c5457caa8e4bfc0a08814ffa549b1be3ecfdfa7d`), 30 December 2026. The authoritative `standard.json` navigation policy caps visible desktop/mobile bar controls at four including More; the frozen v1.0 desktop value of five is a deprecated compatibility ceiling. Token JSON/CSS hashes are unchanged. A true grouped desktop sidebar remains a separate pattern, and the fallback mobile bar obeys the same cap.
+
+| Gate | Observed result |
+|---|---|
+| Old behavior reproduction | New four-item assertions failed ten times against unchanged old reference (five visible at 1440/1200 across themes); corrected reference passes |
+| Core checks | PASS 553 assertions, 70 token names, 99 local links, 163 token references; policy and mirrored standalone HTML attribute are checked against each other |
+| Navigation/component browser reference | PASS 144 measured configurations, zero geometry issues and browser errors. Ten destination sets (1–5, 8, four longer, five long, localized and Finerra), six widths, both themes, plus active overflow, sidebar, accent, short viewport, coarse/tap, and 200%-equivalent CSS reflow cases |
+| Finerra example | At 1440/390/320 in both themes: Overview, Wealth, Self-Debt, More; Self-Plan and Insights in that order in More. Keyboard Enter/Tab/Shift+Tab/Escape and actual touch tap preserve primary order, active More context and selected item without promotion. Four longer labels overflow at 320 without clipping. |
+| Existing interaction reference | PASS 1,586 assertions across 50 configurations, unchanged token, disclosure, native input and safety-pattern coverage |
+
+The browser suites use Node 22.24.0/npm 10.9.9, locked Playwright Core 1.66.1 and matching Chrome for Testing headless shell 161.0.8219.4. A 1280×900 viewpoint at 200% is tested as a 640×450 CSS reflow equivalent, not actual browser-chrome zoom. The existing pattern suite also checks Chromium's 12/20px default font preference. Native OS pickers, physical mobile, screen readers and actual browser zoom remain separate manual checks.
+
+### Current public apps: count and fit audit
+
+The public source revisions below were independently read from GitHub. The live HTTPS responses (compiled public assets, not local source shims) were rendered in isolated Chromium at the original app origin with a same-origin route for the cloud's slow direct network. Only a disposable synthetic empty JSON in a browser OPFS profile was created through a test picker adapter, so the real file-linked header utilities were included. No personal data or real disk/OS picker was touched. All public asset requests used the public site; service workers were blocked. Seven widths (1440, 1200, 1024, 960, 768, 390, 320), both light/dark, produced 42 total measurements. No clipped nav label, offscreen dock, header utility overlap, page overflow or browser error was detected. At 320/390 all mobile nav labels were 12px and touch targets met 44×44px.
+
+| App and latest source main during audit | Observed visible destinations, JS/CSS asset names | Min measured mobile target |
+|---|---|---:|
+| Finerra `a0b7bc8ab58b2a778d6f34e04170c2e889510485` | 4: Overview, Wealth, Self-Debt, Insights; `index-BXCTWdu4.js`, `index-gxLWM0nA.css` | 67×48px |
+| Gimerra `35dfde4bca8e99b7e2e3d9c429787811f5fc2750` | 3: Overview, Library, Insights; `index-BebfFIxk.js`, `index-Cgn1Er8q.css` | 78×48px |
+| Filmerra `30b3b85f26a78b0ab629822d84c7f031dadecd8d` | 4: Overview, Library, Watchlist, Insights; `index-RIf9dP5X.js`, `index-BplzJwBP.css` | 67×48px |
+
+Gimerra and Filmerra already respect the cap and measured default-English fit; no app repository or vendored token changes are needed for this rule now. Finerra's separate proposed Self-Plan fifth destination will need the new overflow arrangement; the reference is not evidence that a future Finerra build is already deployed. Localized synthetic labels were tested in the reference, not each live app's alternate locale. No app code, settings, remote branch, PR or release was changed by this design-system work.

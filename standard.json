@@ -3,5 +3,17 @@
   "version": "1.1.0",
   "tokenVersion": "1.0.0",
   "status": "review-candidate",
-  "patterns": ["welcome", "border-roles", "inline-editing", "file-feedback", "ai-review"]
+  "patterns": [
+    "welcome",
+    "border-roles",
+    "inline-editing",
+    "file-feedback",
+    "ai-review"
+  ],
+  "navigation": {
+    "maxVisibleBarItems": 4,
+    "moreCountsAsItem": true,
+    "overflowDirectLimit": 3,
+    "legacyV1DesktopMaxItems": "compatibility-ceiling-only"
+  }
 }

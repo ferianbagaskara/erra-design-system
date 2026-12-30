@@ -7,7 +7,7 @@ A shared visual and interaction standard for Finerra, Gimerra and Filmerra. Buil
 ## What it provides
 
 - A common type scale, light/dark palettes, layout sizes and accessible control roles.
-- Fit-aware navigation, consistent welcome/recovery screens and predictable inline editing.
+- Fit-aware navigation with at most four items including More on both bars, consistent welcome/recovery screens and predictable inline editing.
 - Framework-independent CSS tokens, practical component contracts and local interactive references.
 - Automated contract and browser regression checks that catch layout and interaction drift.
 
@@ -57,7 +57,7 @@ The new regression gate compares measured geometry, theme/border roles, full-lab
 | Reference | Purpose |
 |---|---|
 | [DESIGN.md](DESIGN.md) | Design intent and normative shared rules |
-| [standard.json](standard.json) | Additive pattern-spec version and unchanged token-contract version |
+| [standard.json](standard.json) | Additive pattern-spec version, authoritative four-item bar policy and unchanged token-contract version |
 | [tokens.json](tokens.json), [tokens.css](tokens.css) | Canonical tokens and generated CSS |
 | [Components](docs/components.md), [patterns](docs/patterns.md) | Roles, states, accessibility and interaction contracts |
 | [Navigation](docs/navigation.md) | Fit-based menu selection and overflow |

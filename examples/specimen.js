@@ -23,9 +23,15 @@
     '<circle cx="5" cy="12" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="19" cy="12" r="1.4"/>',
   ]
   let current = 0, plan = null, popup = null, framePending = false
+  // Mirrors standard.json; the offline contract check verifies this HTML value.
+  // Do not use the legacy v1.0 desktop token (5) as the presentation rule.
+  const maxVisibleBarItems = Number(root.dataset.maxVisibleBarItems)
   const number = name => Number.parseFloat(getComputedStyle(root).getPropertyValue('--erra-' + name))
   const labels = () => count.value === 'long'
     ? ['Overview','Personal library','Watching and reading list','Insights and reports','Collection management']
+    : count.value==='long-four' ? ['Overview','Personal library','Watchlist','Insights and reports']
+    : count.value==='finerra' ? ['Overview','Wealth','Self-Debt','Self-Plan','Insights']
+    : count.value==='localized' ? ['Ringkasan','Perpustakaan','Daftar tontonan','Wawasan','Koleksi']
     : count.value==='5' ? ['Overview','Library','Queue','Stats','Notes'] : baseLabels.slice(0,Number(count.value))
   const icon = index => `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths[index]}</svg>`
   function choice(index, title, more = false) {
@@ -64,7 +70,7 @@
     return width
   }
   function fit(names, available, mobile) {
-    const max = number(mobile ? 'navigation-max-items-mobile' : 'navigation-max-items-desktop')
+    const max = Math.min(maxVisibleBarItems, number(mobile ? 'navigation-max-items-mobile' : 'navigation-max-items-desktop'))
     const padding = number(mobile?'navigation-dock-padding-mobile':'navigation-dock-padding-desktop')
     const edge = 2 * (padding + number('navigation-dock-border')), gap = number('navigation-item-gap')
     const widths = names.map((label, index) => measureChoice(index,label,mobile)), more = measureChoice(8,'More',mobile,true)
@@ -93,7 +99,7 @@
     const dockWidth=Math.min(448,compactWidth)
     const mobile=fit(names,dockWidth,true)
     const items=mobile.direct+(mobile.direct<names.length?1:0)
-    const target=items===number('navigation-max-items-mobile')?dockWidth:Math.max(mobile.needed,items*80+14+Math.max(0,items-1)*number('navigation-item-gap'))
+    const target=items===maxVisibleBarItems?dockWidth:Math.max(mobile.needed,items*80+14+Math.max(0,items-1)*number('navigation-item-gap'))
     return {mode:'mobile',direct:mobile.direct,names,width:Math.min(dockWidth,target)}
   }
   function updateHeading() {
