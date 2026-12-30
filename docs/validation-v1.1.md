@@ -30,3 +30,18 @@ Screenshots support human review; cross-platform pixel equality is intentionally
 ## Release status
 
 Review candidate only, not tagged or published. Existing v1.0 token JSON and generated CSS remain byte-for-byte unchanged. Publication and adoption in apps are separate owner decisions. No repository-wide license has been selected.
+
+
+## Separate onboarding and accessibility follow-up
+
+This local candidate is based on reviewed v1.1 PR #2 head `5c8f29b4a7dc3c3ff3431ea46d3a309f2ce64b5c`, tree `b76fd010e4bd7275914ebe84c4229f1946bf9a49`. At the 30 December 2026 source audit, the PR was open and main remained at v1.0. It does not replace that reviewed PR or modify published app code. Source comparison: Finerra `c2b9aea2094896d03a07e2f6104e35dbc91982eb` (`FileStatusPill.tsx`), Gimerra `81b707bcb03fa619a7798a4387149472a01d2c6e` (`App.tsx`), Filmerra `30b3b85f26a78b0ab629822d84c7f031dadecd8d` (`FileMenu.tsx`). Finerra and Gimerra had ARIA menu roles on ordinary-button disclosures; Filmerra already used a labelled section and buttons. The common contract uses normal Tab navigation, not a synthetic menu composite. Existing native-select, token, data and safety rules are unchanged.
+
+| Follow-up check | Observed result |
+|---|---|
+| Core validation | PASS, 542 assertions, 70 token names, 96 local links, 163 token references; exact token hashes unchanged |
+| Existing navigation/component browser fixture | PASS, 71 configurations plus file disclosure Tab/Shift+Tab/Escape, outside-focus and long-filename wrapping |
+| Interaction pattern browser fixture | PASS, 1,586 assertions / 50 configurations, including first Tab skip link, visible landmarks, recovery-first order, demo heading focus, ordinary disclosure focus, distinct status/alert and one field-error announcement |
+| Regression reproduction | Four disclosure-focus expectations failed against original reference (auto-focus and focus-departure), then passed after correction |
+| Supplemental axe-core 4.14.1 local scan | 20 light/dark navigation, welcome, unsupported, recovery and invalid-edit configurations at 320×480 and 1440×900. Initial two label-content-name violations for Add item resolved; retest zero detected rule violations. Six incomplete rule groups remained (non-text glyphs, covered text under popover, short numeric text, icon-only mobile name), not a full accessibility certification. Existing token contrast checks remain independent. |
+
+Tests used pinned Node 22.24.0, npm 10.9.9, locked Playwright Core 1.66.1 and matching Chrome for Testing headless shell 161.0.8219.4 with synthetic data. Supplemental axe injected local development script and WCAG 2/2.1 A/AA and 2.2 AA tags; it is a one-off audit, not a new runtime dependency or automatic CI claim. Browser matrix tests include actual 12/20px Chromium font preferences and 320px reflow; actual browser zoom, screen-reader/voice-control behavior, OS pickers, live app persistence and physical devices remain separate manual release checks. No remote writes.

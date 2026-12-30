@@ -30,7 +30,10 @@ Run [repository checks](../README.md) and then validate each adopting app's actu
 ### Interaction, accessibility and safety
 
 - [ ] Framed native selects retain native form/keyboard behavior, theme border/surface across Chromium/Firefox/WebKit, full selected labels, and a system arrow under forced colors. The decorative chevron must not intercept clicks.
-- [ ] Keyboard Tab/Shift+Tab, Enter/Space, Escape; actual buttons/links, one current destination, accessible names and visible focus. More, settings and file menus open separately and restore focus upon close; modal traps/restores focus.
+- [ ] First Tab reaches Skip to content; activating focuses main. One main and visible h1, labelled controls, one current destination, and focus on meaningful new-view/confirmation headings.
+- [ ] Ordinary Tab/Shift+Tab, Enter/Space and Escape through disclosures: activation retains opener focus, next Tab enters, Escape inside restores opener, outside interaction closes without focus steal. Modal traps/restores focus; adjacent unsupported reason is announced and readable.
+- [ ] Welcome file setup wording and action order stay clear. Recovery warning precedes empty-create, unsupported explains disabled actions and demo limitations, no false connected-file or automatic-sync claim.
+- [ ] One polite save/status announcement; persistent, distinct actionable error/alert with correction or recovery route; async completion never steals focus.
 - [ ] Text contrast ≥4.5:1; focus and meaningful non-text controls ≥3:1 against adjacent colors. Semantic status/chart data uses text or shape too. Test actual colors, including app overrides, not just reference pairs.
 - [ ] Respect reduced motion, font scaling and system/explicit theme. Validate focus scroll, touch targets, coarse pointer and disabled states; test with assistive tech where available.
 - [ ] No fake actions, invented data or unnecessary decoration. Empty, no-result, loading, save success, warning, validation, error and recovery states are distinct and truthful.
