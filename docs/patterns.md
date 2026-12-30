@@ -13,6 +13,16 @@ These additive patterns implement the [design contract](../DESIGN.md) with the u
 - Recovery is a separate labelled elevated-surface section (20px top margin, 16px radius and padding, structural border, heading 16/22px, body 14/21px). Preserve its warning/confirmation order and actual saved-copy identity. Long filenames wrap. Creating a new file must not silently overwrite retained recovery or a nonempty file. No common visual contract may weaken app-specific recovery checks.
 - Currency choice, example downloads and different recovery information may change card height. Equal width/rhythm does **not** mean forced equal height or identical product content.
 
+### File setup copy and action order
+
+Keep the product-specific heading/subtitle. Add one short instruction: **Open a saved JSON file or create a new empty file and choose its location.** No mandatory tour. Use the same action names, in this order: **Open existing file**, **Create new file**, then **Try demo** (only if available). Finerra’s currency choice remains part of creation, not a prerequisite for opening a file.
+
+When access is unsupported, keep both disabled file actions visible and immediately associate the nearby explanation with them using `aria-describedby`: “Editing requires direct file access, such as Chrome or Edge on a computer. You can still try the read-only demo.” Mention downloading recovery JSON only when that action is actually available. Keep the explanation readable even when the disabled controls are skipped by Tab. Use the app's existing localization; browser examples are not a guarantee for every device or version.
+
+When recovery exists, put the warning and recovery actions before the new-file choices. Distinguish **Download recovery JSON** (a portable copy), **Save recovery to new file** (preserve current recovery contents), and **Create new file** (a separate empty document). When bytes cannot be read, say **Download original** instead. An unavailable action has a specific reason; confirm changed/destructive choices through the app's existing safety workflow. Never suggest a download alone connects or saves the active file.
+
+The common privacy text is “Your data stays in your JSON file. No account or automatic sync.” and “To continue on another device, transfer the latest file or wait for cloud sync to finish. Browser storage is for recovery only.” Add refresh/reopen instructions only when required by the app. Keep the demo explanation honest and adjacent: read-only in current applications, synthetic and temporary in this reference.
+
 ## Border roles
 
 | Role | Treatment |
@@ -22,7 +32,7 @@ These additive patterns implement the [design contract](../DESIGN.md) with the u
 | Filled primary, selected neutral navigation, individual navigation/menu rows, quiet close/text actions | No extra outline or border; preserve real hover/disabled affordance |
 | Keyboard focus | Separate 2px `--erra-color-focus`, offset 2px; never remove it to fix a mouse-only ring |
 
-A structural border is not a substitute for an interactive boundary. A focus ring is not an always-visible decorative outer line. Selected navigation uses `active` / `active-ink`, never brand accent. Disabled controls are genuinely unavailable, not merely faded.
+A structural border is not a substitute for an interactive boundary. A focus ring is not an always-visible decorative outer line. Selected navigation uses `active` / `active-ink`, never brand accent. Update selected text and fill together immediately when the current destination changes; animate those colors only if every intermediate frame preserves at least 4.5:1 text contrast, while retaining visible keyboard focus and reduced-motion behavior. Disabled controls are genuinely unavailable, not merely faded.
 
 ### Native select presentation
 
@@ -65,6 +75,10 @@ For file-only apps, a browser recovery copy is not a linked file and is not evid
 Success follows confirmed persistence/readback according to the app's existing safeguards. Switching, importing or replacing data validates the candidate before replacing the active state. Cancel preserves current data. Retain previous recoverable content when needed. Never clear origin-wide storage.
 
 Transfer the latest JSON to continue on another device, or wait for an independently configured cloud-sync provider to finish. Separate browser tabs/profiles are not synchronized sessions. A verified local write does not prove an external provider has uploaded it.
+
+### File actions disclosure
+
+Use a compact file-status button with visible status text or, when space is scarce, a concise icon plus an accessible name that includes status. The panel displays the full filename (wrap unbroken names), the exact save state, and real ordinary buttons: backup and supported exchange actions first, Close / Switch file separately at the bottom. Add retry/reconnect/recovery actions only in their applicable states. Keep a warning and its recovery route visible outside a closed panel. Follow the [native disclosure contract](components.md#native-utility-disclosure), not an ARIA menu without composite keyboard behavior.
 
 ## AI review, where supported
 

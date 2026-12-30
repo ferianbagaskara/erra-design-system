@@ -1,5 +1,11 @@
 # Changelog
 
+## Unpublished onboarding/accessibility follow-up to 1.1.0
+
+- Clarify supported file setup, unsupported/recovery copy, accessible utility disclosures, landmark/focus and save/error feedback contracts.
+- Align the synthetic reference with ordinary disclosure Tab order, meaningful demo-entry focus, clearly separated status/alert and label-in-name. Add regression assertions without a new runtime dependency.
+- This is a separate local candidate based on the reviewed v1.1 head; it does not change token bytes or imply that the open v1.1 PR is merged.
+
 ## 1.1.0 · review candidate
 
 - Added welcome/recovery, border-role, inline-editing, file-feedback, native-select presentation and optional AI-review contracts.

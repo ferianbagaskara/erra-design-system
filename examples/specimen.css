@@ -49,7 +49,8 @@ button:disabled { cursor: not-allowed; opacity: .55; }
   background: var(--erra-color-surface); border: 1px solid var(--erra-color-border); border-radius: var(--erra-control-input-radius); padding: 14px;
   box-shadow: 0 8px 24px #00000016;
 }
-.popover h2 { margin: 0 0 8px; }
+.popover { max-height: min(60dvh, calc(100dvh - 96px)); overflow-y: auto; }
+.popover h2 { margin: 0 0 8px; overflow-wrap: anywhere; }
 .popover label { margin-top: 10px; display: block; }
 .full { width: 100%; margin-top: 8px; white-space: normal; }
 [data-layout="mobile"] .header-inner { min-height: var(--erra-layout-header-mobile); grid-template-columns: minmax(0,1fr) auto; gap: 8px; }

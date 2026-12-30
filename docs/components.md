@@ -6,6 +6,14 @@ Use the [design contract](../DESIGN.md) and [canonical tokens](../tokens.json), 
 
 Single compact wordmark with a unique app mark at the 24px mark size and calm semibold name. Use the 82/76px baseline and aligned content frame. The primary nav follows [adaptive navigation](navigation.md); header utilities are separate. Icon-only settings has a visible affordance, accessible name, standard target and focus indicator. Its popover shows actual options (e.g. appearance, app-specific language/currency only when supported). Respect OS theme until explicit selection; retain app-scoped preference without relying on storage access for startup.
 
+### Native utility disclosure
+
+File actions, Settings and navigation overflow are disclosures, not application menus unless the full menu keyboard model is deliberately implemented. Use an actual button (`type="button"`, accessible name, `aria-expanded`, `aria-controls` pointing to a stable panel ID) and a labelled region with ordinary buttons, links or native form controls. Do not add `role="menu"`, `role="menuitem"` or `aria-haspopup="menu"` to a panel that uses ordinary Tab order. Closed content is hidden and unreachable. Retain only one open utility panel, within the viewport with a scrollable body if needed.
+
+- Enter/Space or click expands/collapses without moving focus away from the trigger. Next Tab enters the first enabled panel control; Shift+Tab can return to the trigger. No modal trap or forced arrow-key model.
+- Escape while focus is on the opener or inside the panel closes and returns focus to the opener. Clicking or moving focus outside closes without stealing focus from the new target. When an action opens a modal or a new view, transfer focus to that surface instead; when an action closes without moving to another surface, restore the opener.
+- Use the native select contract for settings, not a custom listbox. Full file/status names and actions remain accessible at small widths, enlarged text and both themes. Reuse this behavior locally through an app primitive when it removes real duplication; keep dependencies and app business callbacks local. The [navigation specimen](../examples/index.html) shows a framework-independent implementation, and [interaction specimen](../examples/patterns.html) repeats the same disclosure behavior in the welcome shell.
+
 ## Buttons and fields
 
 - Primary: reserved for the next valuable action. Use brand accent with tested accent-ink, 40px desktop / ≥44px touch, radius token or pill when appropriate. Secondary: neutral surface with meaningful boundary when needed. Text-only: quiet but readable and unmistakably actionable. Danger: semantic danger and explicit wording, not just a red icon.
@@ -38,6 +46,14 @@ Display feedback as a brief status/toast for non-blocking success (after actual 
 Use a standard 560px maximum dialog, comfortable internal spacing, labelled title/description, deliberate footer actions and a responsive safe-area-aware max-height. Scroll the content rather than clipping actions. Center on desktop; on mobile a centered floating dialog with viewport inset is the default. A bottom sheet/drawer is a documented exception for an appropriate flow, not the default modal replacement. Text inputs use 16px minimum on mobile.
 
 Use a proven accessible dialog primitive or native equivalent; initial focus on appropriate field or heading, focus trapping for modal, Escape/cancel/close, focus restoration, explicit discard confirmation for unsaved edits. Popovers are anchored, constrained to viewport, dismissible on Escape and outside interaction; don't assign menu roles without implementing their keyboard model. No competing overlays, removed focus ring or scroll lock that hides focused elements.
+
+## Landmarks, focus and feedback
+
+Give each active screen one main landmark and one visible page heading, with a first-focusable **Skip to content** link to the focusable main landmark (`tabindex="-1"`). Label navigation and distinguish its one current destination. Label real fields and icon-only controls; an accessible name includes the visible action text verbatim so voice-control users can speak that label. Associate errors with `aria-describedby` and set `aria-invalid` when applicable. Hide decorative icons from assistive technology. When a user explicitly moves to a new view, demo, welcome/recovery or confirmation screen, focus its meaningful heading or appropriate first field; do not steal focus on initial render, unrelated state changes or background save completion. Preserve a visible keyboard focus indicator, including at scroll boundaries and under zoom. Return focus to the initiator on modal cancellation or close; if it no longer exists, use the new page heading.
+
+Use one stable, polite status region for routine loading/saving/verified success, not nested duplicate announcements. `role="status"` already implies polite announcements. Use a separate persistent alert for actionable failure/conflict and retain meaningful visible help until the issue is resolved. Do not announce the same field validation twice via alert and status. Keep warnings and labels readable independently of color. A toast alone is not sufficient for unresolved data risk.
+
+Reflow at 320 CSS pixels, short viewports, enlarged font and 200% browser zoom; let labels and content grow instead of hiding useful text. Keep keyboard-focused content clear of the bottom dock. Distinguish actual real-device/assistive-technology tests from synthetic viewport and browser-engine checks. Maintain contrast minima and touch targets from [DESIGN.md](../DESIGN.md).
 
 ## Evidence
 

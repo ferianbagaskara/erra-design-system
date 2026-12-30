@@ -24,33 +24,33 @@
   <main id="main" tabindex="-1">
     <section id="welcome" class="welcome-card structural" aria-labelledby="welcome-title">
       <h1 id="welcome-title">Your collection, in one place</h1>
-      <p class="subtitle">Open your file or start a new collection.</p>
-      <div class="welcome-actions">
-        <button id="open-file" class="primary"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7V5h6l2 2h10v3M3 10h18l-3 9H3Z"/></svg><span>Open existing file</span></button>
-        <button id="create-file" class="secondary"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H5v18h14V8Z M14 3v5h5 M8 14h8 M12 10v8"/></svg><span>Create new file</span></button>
-      </div>
-      <p id="unsupported" class="meta" hidden>This browser cannot write directly to a file. Use a supported browser to create or edit a collection.</p>
+      <p class="subtitle">Open a saved JSON file or create a new empty file and choose its location.</p>
       <section id="recovery" class="recovery structural" aria-labelledby="recovery-title" hidden>
         <h2 id="recovery-title">Recovery available</h2>
         <p>A previous copy of <strong id="recovery-name">collection-recovery.json</strong> is available. Reopen your file before making changes.</p>
         <button class="secondary" id="inspect-recovery">Review recovery example</button>
       </section>
+      <div class="welcome-actions">
+        <button id="open-file" class="primary"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7V5h6l2 2h10v3M3 10h18l-3 9H3Z"/></svg><span>Open existing file</span></button>
+        <button id="create-file" class="secondary"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H5v18h14V8Z M14 3v5h5 M8 14h8 M12 10v8"/></svg><span>Create new file</span></button>
+      </div>
+      <p id="unsupported" class="meta" hidden>Editing requires direct file access, such as Chrome or Edge on a computer. You can still try the temporary synthetic demo.</p>
       <div class="demo-section">
-        <button id="demo" class="secondary"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m8 5 11 7-11 7Z"/></svg><span>Try demo</span></button>
-        <p class="meta">Explore synthetic records. No personal files are opened or changed.</p>
+        <button id="demo" class="secondary" aria-describedby="demo-help"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m8 5 11 7-11 7Z"/></svg><span>Try demo</span></button>
+        <p class="meta" id="demo-help">Explore synthetic records. No personal files are opened or changed.</p>
       </div>
       <div class="privacy meta"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 4-3 12h20L19 4Z M2 16v4h20v-4 M6 18h.01 M9 18h.01"/></svg><div class="privacy-copy"><p>Your data stays in your JSON file. No account or automatic sync.</p><p>To continue on another device, transfer the latest file or wait for cloud sync to finish. Browser storage is for recovery only.</p></div></div>
       <p id="welcome-feedback" class="meta" role="status"></p>
     </section>
     <section id="editing" class="editing-frame frame" aria-labelledby="editing-title" hidden>
-      <div class="page-heading"><h1 id="editing-title">Inline editing</h1><p class="meta">Synthetic integer counts only. No personal data or file writes.</p></div>
+      <div class="page-heading"><h1 id="editing-title" tabindex="-1">Inline editing</h1><p class="meta">Synthetic integer counts only. No personal data or file writes.</p></div>
       <nav class="sample-dock structural" aria-label="Sample destinations"><button id="library-tab" aria-current="page">Library</button><button id="review-tab">Review</button></nav>
       <div id="record-table" class="table-frame structural"><table><thead><tr><th scope="col">Record</th><th scope="col">Status</th><th scope="col">Count</th><th scope="col">Action</th></tr></thead>
         <tbody><tr><th scope="row">Example record with a naturally long title</th><td data-label="Status"><label class="visually-hidden" for="record-status">Record status</label><span class="select-control"><select id="record-status"><option>Ready</option><option>Awaiting a detailed review</option><option>Abandoned</option></select><svg class="select-chevron" viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m4 6 4 4 4-4"/></svg></span></td>
           <td data-label="Count"><button id="count-display" class="value-button" aria-label="Edit count, current value 24">24</button><div id="count-editor" hidden><label class="visually-hidden" for="count-input">Count</label><input id="count-input" inputmode="numeric" aria-describedby="count-error"><p id="count-error" role="alert"></p></div></td>
           <td data-label="Action"><button class="secondary" id="edit-record">Edit</button></td></tr></tbody>
       </table></div>
-      <p id="save-status" role="status">Example file saved · synthetic state</p>
+      <div><p id="save-status" role="status">Example file saved · synthetic state</p><p id="save-error" role="alert"></p></div>
       <section id="ai-review" class="recovery structural" aria-labelledby="ai-title" hidden><h2 id="ai-title">Review suggestions</h2><p>This example has no AI response to apply. Export → import → preview → approve must remain separate.</p><button class="secondary" disabled>Apply approved suggestions</button></section>
       <details><summary>Exercise the reference states</summary><label for="save-outcome">Next synthetic save</label><span class="select-control"><select id="save-outcome"><option value="success">Success</option><option value="failure">Failure</option><option value="conflict">Conflict</option></select><svg class="select-chevron" viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m4 6 4 4 4-4"/></svg></span><p class="meta">This is an interaction fixture, not a persistence implementation. Reload resets it.</p></details>
     </section>

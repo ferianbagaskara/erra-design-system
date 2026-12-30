@@ -134,12 +134,20 @@ try {
     const row=await geometry(p,{destinations:'8',brand})
     assert.equal(row.accent,{finerra:'rgb(245, 184, 46)',gimerra:'rgb(255, 138, 76)',filmerra:'rgb(167, 139, 250)'}[brand])
   }
-  await b('File example · sample file').click()
+  const fileTrigger=b('File example · sample file'); await fileTrigger.focus(); await p.keyboard.press('Enter'); assert(await fileTrigger.evaluate(node=>node===document.activeElement));
+  assert.equal(await fileTrigger.getAttribute('aria-expanded'),'true'); assert.equal(await fileTrigger.getAttribute('aria-controls'),'file-panel')
+  await p.keyboard.press('Tab'); assert(await b('Download example JSON').evaluate(node=>node===document.activeElement));
+  await p.keyboard.press('Shift+Tab'); assert(await fileTrigger.evaluate(node=>node===document.activeElement));
+  await p.keyboard.press('Tab'); await p.keyboard.press('Escape'); assert(await fileTrigger.evaluate(node=>node===document.activeElement));
+  await p.keyboard.press('Enter'); await b('Settings').focus(); assert.equal(await fileTrigger.getAttribute('aria-expanded'),'false'); assert(await b('Settings').evaluate(node=>node===document.activeElement));
+  await fileTrigger.click(); const filename=p.locator('#file-panel h2'); const originalName=await filename.innerText();
+  await filename.evaluate(node=>{node.textContent='example-file-with-a-long-unbroken-title-'.repeat(6)+'.json'})
+  assert(await filename.evaluate(node=>node.scrollWidth<=node.clientWidth+1)); await filename.evaluate((node,name)=>node.textContent=name,originalName)
   const download=p.waitForEvent('download')
   await b('Download example JSON').click()
   const file=await download;assert.equal(file.suggestedFilename(),'example-data.json')
   const data=JSON.parse(await readFile(await file.path(),'utf8'));assert.equal(data.specimen,true)
-  await b('Add sample item').click()
+  await b('Add item (sample)').click()
   const dlg=p.getByRole('dialog',{name:'Add sample item'})
   assert(await dlg.isVisible())
   const db=await dlg.boundingBox();assert(db.x>=0&&db.y>=0&&db.x+db.width<=320&&db.y+db.height<=568)
@@ -147,19 +155,19 @@ try {
   await p.getByLabel('Title',{exact:true}).fill('Temporary sample record')
   await b('Add sample').click()
   await p.getByText('Temporary sample record',{exact:true}).waitFor()
-  assert(await b('Add sample item').evaluate(n=>n===document.activeElement))
-  await b('Add sample item').click();await p.keyboard.press('Escape');assert(!(await dlg.isVisible()))
-  assert(await b('Add sample item').evaluate(n=>n===document.activeElement))
+  assert(await b('Add item (sample)').evaluate(n=>n===document.activeElement))
+  await b('Add item (sample)').click();await p.keyboard.press('Escape');assert(!(await dlg.isVisible()))
+  assert(await b('Add item (sample)').evaluate(n=>n===document.activeElement))
   for(const [width,height] of [[320,480],[390,568],[720,450]]){
     await p.setViewportSize({width,height});await settle()
     await geometry(p,{shortViewport:true})
-    await b('Add sample item').click()
+    await b('Add item (sample)').click()
     const box=await dlg.boundingBox()
     assert(box.x>=0&&box.y>=0&&box.x+box.width<=width&&box.y+box.height<=height)
     await b('Cancel').click()
   }
   await p.setViewportSize({width:1440,height:900});await settle()
-  await b('Add sample item').click();assert.equal(Math.round((await dlg.boundingBox()).width),560)
+  await b('Add item (sample)').click();assert.equal(Math.round((await dlg.boundingBox()).width),560)
   await p.screenshot({path:out+'/1440-dialog.png'});await b('Cancel').click()
   await p.reload();assert.equal(await p.getByText('Temporary sample record',{exact:true}).count(),0)
   // Coarse-pointer context; the local file specimen has no remote requests.
