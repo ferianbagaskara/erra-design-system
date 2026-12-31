@@ -7,7 +7,7 @@ A shared visual and interaction standard for Finerra, Gimerra and Filmerra. Buil
 ## What it provides
 
 - A common type scale, light/dark palettes, layout sizes and accessible control roles.
-- Fit-aware navigation with at most four items including More on both bars, consistent welcome/recovery screens and predictable inline editing.
+- Fit-aware navigation with at most four items including More on both bars, consistent three-action welcome on clean launch and refresh in the file-only apps, separate exceptional legacy-data rescue, and predictable inline editing.
 - Framework-independent CSS tokens, practical component contracts and local interactive references.
 - Automated contract and browser regression checks that catch layout and interaction drift.
 
@@ -18,7 +18,7 @@ Each app keeps its own logo, accent, terminology, features and file format. Erra
 Open these files locally; no web service, account or personal data is needed:
 
 - [Navigation and components](examples/index.html): adaptive tabs, More, sidebar, settings and dialogs.
-- [Welcome and inline editing](examples/patterns.html): shared geometry, recovery/unsupported states, full labels, validation and save feedback.
+- [Welcome and inline editing](examples/patterns.html): shared geometry, three ordinary welcome actions, separate rescue/unsupported states, full labels, validation and save feedback.
 
 Both use synthetic content and bundled fonts. They make no external requests and store no user data. The editing reference is deliberately an in-memory integer-count demonstration, not production file-saving code.
 
@@ -57,7 +57,7 @@ The new regression gate compares measured geometry, theme/border roles, full-lab
 | Reference | Purpose |
 |---|---|
 | [DESIGN.md](DESIGN.md) | Design intent and normative shared rules |
-| [standard.json](standard.json) | Additive pattern-spec version, authoritative four-item bar policy and unchanged token-contract version |
+| [standard.json](standard.json) | Additive pattern-spec version, authoritative four-item bar and three-action welcome policies, plus unchanged token-contract version |
 | [tokens.json](tokens.json), [tokens.css](tokens.css) | Canonical tokens and generated CSS |
 | [Components](docs/components.md), [patterns](docs/patterns.md) | Roles, states, accessibility and interaction contracts |
 | [Navigation](docs/navigation.md) | Fit-based menu selection and overflow |

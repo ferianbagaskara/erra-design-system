@@ -37,7 +37,7 @@ Run [repository checks](../README.md) and then validate each adopting app's actu
 - [ ] Text contrast ≥4.5:1; focus and meaningful non-text controls ≥3:1 against adjacent colors. Semantic status/chart data uses text or shape too. Test actual colors, including app overrides, not just reference pairs.
 - [ ] Respect reduced motion, font scaling and system/explicit theme. Validate focus scroll, touch targets, coarse pointer and disabled states; test with assistive tech where available.
 - [ ] No fake actions, invented data or unnecessary decoration. Empty, no-result, loading, save success, warning, validation, error and recovery states are distinct and truthful.
-- [ ] Actual file operations (when supported), close/switch/cancel/resume, import/export and failure states preserve data; browser refresh resumes safely; direct-file permissions are explicit. Old session/URL upgrades and app-scoped recovery preserve sibling data. Use each app's own tests for storage/schema/business rules.
+- [ ] Actual file operations (when supported), close/switch/cancel, import/export and failure states preserve data; browser refresh follows the applicable entry policy; direct-file permissions are explicit. Old session/URL upgrades and app-scoped recovery preserve sibling data. Use each app's own tests for storage/schema/business rules.
 - [ ] No unintended outbound requests, stale assets or startup blank screen. Verify production build, CSP, actual base path and existing browser profile. Do not claim native OS picker, physical mobile or screen-reader coverage simulated by automated viewport tests.
 
 ## Evidence record
@@ -45,3 +45,11 @@ Run [repository checks](../README.md) and then validate each adopting app's actu
 List each passed, failed or not-run check and exact artifact/command. Use real screenshots when useful, but record measured geometry, focus/interaction and data checks separately. Resolve blockers or obtain explicit owner approval for a justified exception. Never waive data-safety or accessibility blockers to claim parity.
 
 The [baseline report](baseline-validation.md) records actual existing app source/audit status, not a blanket certification.
+
+## Three-action welcome and legacy upgrades
+
+- Normal and unsupported welcome expose exactly Open existing file, Create new file and Try demo, with supported disabled explanations. No Continue, recent-file list, sample download or recovery action is a fourth regular choice.
+- Test the exceptional legacy rescue separately from normal welcome. Only genuine pending/legacy data activates it; routine clean journal/file metadata does not. Export/save-as remains honest and Back preserves raw data without enabling browser-only editing.
+- For file-only apps, start with a clean profile, a previously authorized handle/clean journal, and two tabs using different synthetic files. Fresh launch, refresh and completed Close / Switch show exactly normal welcome; assert no automatic file reads/permission prompts or selected-file substitution. Ordinary in-session navigation retains the chosen file. Explicitly reopen a verified disk file and check its exact latest contents.
+- Verify preserved copies survive unrelated Open/Create, cancelled or failed operations and refresh. Refresh with an unresolved write, actual legacy data or an uncertain save must show the applicable exceptional preservation gate, not silently discard it or open it for editing. Check that matching-library AI-export resume still works after explicitly opening the file. Removing welcome controls must not weaken in-session safeguards.
+- Verify actual production assets at both root and repository subpath. For an app retiring a worker, test the exact previous worker/build upgrade and sibling cache/data isolation. Specimen checks alone cannot validate these app storage paths.

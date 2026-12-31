@@ -15,5 +15,23 @@
     "moreCountsAsItem": true,
     "overflowDirectLimit": 3,
     "legacyV1DesktopMaxItems": "compatibility-ceiling-only"
+  },
+  "welcome": {
+    "normalActions": [
+      "Open existing file",
+      "Create new file",
+      "Try demo"
+    ],
+    "normalActionCount": 3,
+    "scope": "file-only-apps",
+    "freshLaunch": "welcome",
+    "browserRefresh": "welcome",
+    "closeSwitch": "welcome",
+    "automaticFileOpen": false,
+    "inSessionNavigation": "retain-active-file",
+    "normalResume": false,
+    "normalRecovery": false,
+    "legacyRescue": "separate-exceptional-view",
+    "rescueBackPreservesData": true
   }
 }

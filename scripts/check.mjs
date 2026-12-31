@@ -16,7 +16,7 @@ const keys = (object, required, label) => equal(Object.keys(object).sort(), [...
 
 keys(tokens, ['schemaVersion','version','layout','navigation','control','typography','themes','brands'], 'token top-level structure')
 equal(tokens.schemaVersion, 1, 'token schema version')
-keys(standard, ['schemaVersion','version','tokenVersion','status','patterns','navigation'], 'standard metadata')
+keys(standard, ['schemaVersion','version','tokenVersion','status','patterns','navigation','welcome'], 'standard metadata')
 equal(standard.schemaVersion, 1, 'standard schema')
 equal(standard.version, '1.1.0', 'additive standard version')
 equal(standard.tokenVersion, tokens.version, 'declared token contract')
@@ -26,6 +26,7 @@ equal(standard.navigation, {maxVisibleBarItems:4,moreCountsAsItem:true,overflowD
 equal(standard.navigation.overflowDirectLimit, standard.navigation.maxVisibleBarItems-1, 'More is one of four slots')
 check(standard.navigation.maxVisibleBarItems <= tokens.navigation['max-items-desktop'] && standard.navigation.maxVisibleBarItems <= tokens.navigation['max-items-mobile'], 'policy respects legacy compatibility ceilings')
 check((await readFile(resolve(root,'examples/index.html'),'utf8')).includes(`data-max-visible-bar-items="${standard.navigation.maxVisibleBarItems}"`), 'standalone specimen matches authoritative policy')
+equal(standard.welcome, {normalActions:['Open existing file','Create new file','Try demo'],normalActionCount:3,scope:'file-only-apps',freshLaunch:'welcome',browserRefresh:'welcome',closeSwitch:'welcome',automaticFileOpen:false,inSessionNavigation:'retain-active-file',normalResume:false,normalRecovery:false,legacyRescue:'separate-exceptional-view',rescueBackPreservesData:true}, 'authoritative three-action welcome, explicit file selection and non-destructive legacy rescue')
 check(/^\d+\.\d+\.\d+$/.test(tokens.version), 'semantic version')
 
 // Explicit v1 contract assertions. These deliberately catch accidental drift,
@@ -161,6 +162,7 @@ for (const path of await files(root)) {
 for (const path of ['examples/patterns.js','scripts/check-patterns.mjs']) execFileSync(process.execPath,['--check',resolve(root,path)])
 const fixture=JSON.parse(await readFile(resolve(root,'tests/fixtures/pattern-contracts.json'),'utf8'))
 equal(fixture.standardVersion,standard.version,'fixture standard version')
+equal(fixture.welcome.normalActions,standard.welcome.normalActions,'welcome action fixture matches standard')
 equal(fixture.welcome.maxWidth,parseFloat(tokens.layout['dialog-max-width']),'fixture welcome width')
 const navigationFixture = JSON.parse(await readFile(resolve(root,'tests/fixtures/navigation-contracts.json'),'utf8'))
 equal(navigationFixture.maxVisibleBarItems,standard.navigation.maxVisibleBarItems,'navigation fixture policy')
