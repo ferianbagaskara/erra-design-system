@@ -6,10 +6,14 @@ root.dataset.theme = ['light', 'dark'].includes(params.get('theme')) ? params.ge
 root.dataset.brand = ['finerra', 'gimerra', 'filmerra'].includes(params.get('brand')) ? params.get('brand') : 'filmerra'
 $('#theme').value = root.dataset.theme
 $('#brand').value = root.dataset.brand
-const view = params.get('view') === 'editing' ? 'editing' : 'welcome'
-document.body.dataset.view = view
-$('#welcome').hidden = view !== 'welcome'
-$('#editing').hidden = view !== 'editing'
+const state = params.get('state')
+const view = ['recovery', 'rescue', 'rescue-unsupported'].includes(state) ? 'rescue' : params.get('view') === 'editing' ? 'editing' : 'welcome'
+function setView(view, focus = false) {
+  document.body.dataset.view = view
+  for (const id of ['welcome', 'rescue', 'editing']) $(`#${id}`).hidden = id !== view
+  if (focus) { $(`#${view}-title`).focus({ preventScroll: true }); window.scrollTo({ top: 0, left: 0, behavior: 'instant' }) }
+}
+setView(view)
 for (const key of ['theme', 'brand']) $(`#${key}`).addEventListener('change', e => { root.dataset[key] = e.target.value })
 const settingsTrigger = $('#settings-trigger')
 function closeSettings(restore = false) { $('#settings').hidden = true; settingsTrigger.setAttribute('aria-expanded', 'false'); if (restore) settingsTrigger.focus() }
@@ -19,14 +23,23 @@ document.addEventListener('pointerdown', e => { if (!e.target.closest('.settings
 document.addEventListener('focusin', e => { if (!e.target.closest('.settings-anchor')) closeSettings() })
 const dialog = $('#example-dialog')
 let dialogOpener
-function showExample(button) { dialogOpener = button; closeSettings(); dialog.showModal() }
-for (const id of ['open-file', 'create-file', 'inspect-recovery', 'edit-record']) $(`#${id}`).addEventListener('click', e => showExample(e.currentTarget))
+function showExample(button) { dialogOpener = button; closeSettings(); $('#dialog-copy').textContent = button.id === 'save-recovery' ? 'A production app must save these preserved bytes to a new real file and verify the write before reporting success. This synthetic reference does not write a file or remove the previous copy.' : 'This specimen does not open or create personal files. The production app must run its validated file workflow.'; dialog.showModal() }
+for (const id of ['open-file', 'create-file', 'save-recovery', 'edit-record']) $(`#${id}`).addEventListener('click', e => showExample(e.currentTarget))
 for (const id of ['close-dialog', 'done-dialog']) $(`#${id}`).addEventListener('click', () => dialog.close())
 dialog.addEventListener('close', () => dialogOpener?.focus())
-$('#demo').addEventListener('click', () => { $('#welcome').hidden = true; $('#editing').hidden = false; document.body.dataset.view = 'editing'; $('#editing-title').focus() })
+$('#demo').addEventListener('click', () => setView('editing', true))
+// Immutable synthetic bytes: a rescue export is not a blank new file or a resume action.
+const rescueBytes = '{\n  \"synthetic\": true,\n  \"records\": [{\"title\": \"Preserved example\", \"count\": 24}]\n}\n'
+$('#download-recovery').addEventListener('click', () => {
+  const href = URL.createObjectURL(new Blob([rescueBytes], { type: 'application/json' }))
+  const link = document.createElement('a'); link.href = href; link.download = 'erra-recovery-example.json'; link.click()
+  setTimeout(() => URL.revokeObjectURL(href), 1000)
+  $('#rescue-feedback').textContent = 'Example download started. The preserved copy is unchanged; no file has been linked.'
+})
+$('#back-to-welcome').addEventListener('click', () => setView('welcome', true))
 for (const id of ['library-tab','review-tab']) $(`#${id}`).addEventListener('click', () => { const reviewing=id==='review-tab'; $('#ai-review').hidden=!reviewing; for(const button of document.querySelectorAll('.sample-dock button')) button.removeAttribute('aria-current'); $(`#${id}`).setAttribute('aria-current','page') })
-if (params.get('state') === 'unsupported') { $('#open-file').disabled = true; $('#create-file').disabled = true; $('#unsupported').hidden = false; $('#open-file').setAttribute('aria-describedby','unsupported'); $('#create-file').setAttribute('aria-describedby','unsupported') }
-if (params.get('state') === 'recovery') { $('#recovery').hidden = false; $('#recovery-name').textContent = 'collection-with-a-deliberately-long-filename-to-check-recovery-wrapping-and-preservation.json' }
+if (['unsupported', 'rescue-unsupported'].includes(state)) { $('#open-file').disabled = true; $('#create-file').disabled = true; $('#unsupported').hidden = false; $('#open-file').setAttribute('aria-describedby','unsupported'); $('#create-file').setAttribute('aria-describedby','unsupported') }
+if (state === 'rescue-unsupported') { $('#save-recovery').disabled = true; $('#save-recovery').setAttribute('aria-describedby', 'rescue-help'); $('#rescue-help').textContent = 'Direct file access is unavailable. Download the synthetic example instead. Returning to welcome preserves it; no personal data is touched.' }
 let count = 24, saving = false, serial = 0
 const display = $('#count-display'), editor = $('#count-editor'), input = $('#count-input'), error = $('#count-error'), status = $('#save-status')
 const setStatus = (text, state = 'saved') => { const failed = state === 'failure' || state === 'conflict'; status.textContent = failed ? '' : text; $('#save-error').textContent = failed ? text : ''; status.dataset.state = state }

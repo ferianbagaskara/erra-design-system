@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict'
 import { mkdir, readFile, writeFile } from 'node:fs/promises'
 import { fileURLToPath, pathToFileURL } from 'node:url'
-import { resolve } from 'node:path'
+import { resolve, extname, sep } from 'node:path'
+import { createServer } from 'node:http'
 
 const root = fileURLToPath(new URL('../', import.meta.url))
 const modulePath = process.env.PLAYWRIGHT_MODULE || resolve(root, 'tests/browser/node_modules/playwright-core/index.mjs')
@@ -11,6 +12,20 @@ const tokens = JSON.parse(await readFile(resolve(root, 'tokens.json'), 'utf8'))
 const out = resolve(root, '.local/pattern-qa')
 await mkdir(out, { recursive: true })
 const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH })
+// Serve the same exact static reference at both a root and a repository prefix.
+const server = createServer(async (req, res) => {
+  try {
+    const pathname = decodeURIComponent(new URL(req.url, 'http://localhost').pathname)
+    const relative = pathname.replace(/^\/erra-reference(?=\/)/, '').replace(/^\//, '')
+    const file = resolve(root, relative)
+    if (!file.startsWith(root.endsWith(sep) ? root : root + sep)) { res.writeHead(403); res.end(); return }
+    const type = {'.html':'text/html','.css':'text/css','.js':'text/javascript','.woff2':'font/woff2','.json':'application/json'}[extname(file)] || 'application/octet-stream'
+    const body = await readFile(file)
+    res.writeHead(200, {'Content-Type':type, 'Cache-Control':'no-store'}); res.end(body)
+  } catch { res.writeHead(404); res.end() }
+})
+await new Promise((done, reject) => { server.once('error', reject); server.listen(0, '127.0.0.1', done) })
+const origin = `http://127.0.0.1:${server.address().port}`
 const measurements = [], issues = [], pageErrors = [], mutationChecks = []
 let assertions = 0
 const check = (condition, message) => { assertions++; if (!condition) issues.push(message) }
@@ -22,15 +37,15 @@ async function fresh(options = {}) {
   const page = await context.newPage()
   page.on('pageerror', e => pageErrors.push(e.message))
   page.on('console', m => { if (m.type() === 'error') pageErrors.push(m.text()) })
-  page.on('request', r => { if (!r.url().startsWith('file:')) pageErrors.push('Unexpected request: ' + r.url()) })
+  page.on('request', r => { if (!r.url().startsWith('file:') && !r.url().startsWith(origin + '/')) pageErrors.push('Unexpected request: ' + r.url()) })
   return {context,page}
 }
 async function ready(page, params) { await page.goto(url(params)); await page.evaluate(() => document.fonts.ready) }
 async function welcomeGeometry(page, contextLabel, coarse = false, defaultFont = 16) {
   const m = await page.evaluate(() => {
     const get = s => document.querySelector(s), rect = e => { const b=e.getBoundingClientRect(); return {x:b.x,y:b.y,width:b.width,height:b.height,right:b.right,bottom:b.bottom} }, style = e => { const c=getComputedStyle(e); return {borderWidth:parseFloat(c.borderTopWidth),borderColor:c.borderTopColor,bg:c.backgroundColor,color:c.color,padding:parseFloat(c.paddingLeft),radius:parseFloat(c.borderTopLeftRadius),minHeight:parseFloat(c.minHeight),fontSize:parseFloat(c.fontSize),lineHeight:parseFloat(c.lineHeight),weight:c.fontWeight} }
-    const card=get('#welcome'),actions=get('.welcome-actions'),demo=get('.demo-section'), h=get('h1')
-    return {viewport:[innerWidth,innerHeight], compact:matchMedia('(max-width: 59.999rem)').matches,theme:document.documentElement.dataset.theme,brand:document.documentElement.dataset.brand,font:document.fonts.check("14px 'Plus Jakarta Sans'") && [...document.fonts].some(f=>f.family.replaceAll("'",'')==='Plus Jakarta Sans' && f.status==='loaded') && getComputedStyle(document.body).fontFamily.includes('Plus Jakarta Sans'),overflow:document.documentElement.scrollWidth>innerWidth,header:rect(get('.header-inner')),card:{...rect(card),...style(card)},heading:style(h),subtitleGap:parseFloat(getComputedStyle(get('.subtitle')).marginTop),actionsGap:parseFloat(getComputedStyle(actions).gap),actionsTop:parseFloat(getComputedStyle(actions).marginTop),demoTop:parseFloat(getComputedStyle(demo).marginTop),demoPadding:parseFloat(getComputedStyle(demo).paddingTop),primary:{...rect(get('#open-file')),...style(get('#open-file'))},secondary:{...rect(get('#create-file')),...style(get('#create-file'))},utility:{...rect(get('#settings-trigger')),...style(get('#settings-trigger'))},privacy:{margin:parseFloat(getComputedStyle(get('.privacy')).marginTop),padding:parseFloat(getComputedStyle(get('.privacy')).paddingTop),border:getComputedStyle(get('.privacy')).borderTopColor,gap:parseFloat(getComputedStyle(get('.privacy-copy')).gap)},icons:[...card.querySelectorAll('.welcome-actions svg,.demo-section svg,.privacy > svg')].map(rect),recovery:get('#recovery').hidden?null:style(get('#recovery'))}
+    const card=get('#welcome'),actions=get('.welcome-actions'),demo=get('#demo-help'), h=get('h1')
+    return {viewport:[innerWidth,innerHeight], compact:matchMedia('(max-width: 59.999rem)').matches,theme:document.documentElement.dataset.theme,brand:document.documentElement.dataset.brand,font:document.fonts.check("14px 'Plus Jakarta Sans'") && [...document.fonts].some(f=>f.family.replaceAll("'",'')==='Plus Jakarta Sans' && f.status==='loaded') && getComputedStyle(document.body).fontFamily.includes('Plus Jakarta Sans'),overflow:document.documentElement.scrollWidth>innerWidth,header:rect(get('.header-inner')),card:{...rect(card),...style(card)},heading:style(h),subtitleGap:parseFloat(getComputedStyle(get('.subtitle')).marginTop),actionsGap:parseFloat(getComputedStyle(actions).gap),actionsTop:parseFloat(getComputedStyle(actions).marginTop),demoHelpTop:parseFloat(getComputedStyle(demo).marginTop),primary:{...rect(get('#open-file')),...style(get('#open-file'))},secondary:{...rect(get('#create-file')),...style(get('#create-file'))},demo:{...rect(get('#demo')),...style(get('#demo'))},utility:{...rect(get('#settings-trigger')),...style(get('#settings-trigger'))},privacy:{margin:parseFloat(getComputedStyle(get('.privacy')).marginTop),padding:parseFloat(getComputedStyle(get('.privacy')).paddingTop),border:getComputedStyle(get('.privacy')).borderTopColor,gap:parseFloat(getComputedStyle(get('.privacy-copy')).gap)},icons:[...card.querySelectorAll('.welcome-actions svg,.privacy > svg')].map(rect),actions:[...card.querySelectorAll('button')].map(n=>n.textContent.trim()),rescueHidden:get('#rescue').hidden}
   })
   measurements.push({...m,label:contextLabel})
   const prefix = JSON.stringify(contextLabel), mode = m.compact ? contract.welcome.compact : contract.welcome.desktop, palette=tokens.themes[m.theme]
@@ -40,11 +55,13 @@ async function welcomeGeometry(page, contextLabel, coarse = false, defaultFont =
   close(m.card.padding,mode.padding,prefix+' padding'); close(m.card.radius,mode.radius,prefix+' radius')
   close(m.card.borderWidth,1,prefix+' structural border'); check(m.card.borderColor===rgb(palette.border),prefix+' structural border color')
   close(m.heading.fontSize,20,prefix+' heading size'); close(m.heading.lineHeight,26,prefix+' heading line'); check(m.heading.weight==='600',prefix+' heading weight')
-  for (const key of ['subtitleGap','actionsGap','actionsTop','demoTop','demoPadding']) close(m[key],contract.welcome[key],prefix+' '+key)
-  close(m.privacy.margin,20,prefix+' privacy top'); close(m.privacy.padding,16,prefix+' privacy padding'); close(m.privacy.gap,4,prefix+' privacy copy gap'); check(m.privacy.border===rgb(palette.border),prefix+' privacy divider'); check(m.icons.length===4&&m.icons.every(i=>i.width===16&&i.height===16),prefix+' common 16px icons'); check(m.secondary.weight==='500',prefix+' medium secondary'); if(m.recovery){close(m.recovery.padding,16,prefix+' recovery padding');close(m.recovery.radius,16,prefix+' recovery radius');check(m.recovery.bg===rgb(palette.elevated),prefix+' recovery elevated')}
+  for (const key of ['subtitleGap','actionsGap','actionsTop','demoHelpTop']) close(m[key],contract.welcome[key],prefix+' '+key)
+  close(m.privacy.margin,20,prefix+' privacy top'); close(m.privacy.padding,16,prefix+' privacy padding'); close(m.privacy.gap,4,prefix+' privacy copy gap'); check(m.privacy.border===rgb(palette.border),prefix+' privacy divider'); check(m.icons.length===4&&m.icons.every(i=>i.width===16&&i.height===16),prefix+' common 16px icons'); check(m.secondary.weight==='500',prefix+' medium secondary')
   close(m.primary.borderWidth,0,prefix+' primary borderless'); check(m.primary.bg===rgb(tokens.brands[m.brand].accent),prefix+' brand primary'); check(m.primary.color===rgb(tokens.brands[m.brand]['accent-ink']),prefix+' primary ink')
-  for (const name of ['secondary','utility']) { close(m[name].borderWidth,1,prefix+' '+name+' control border'); check(m[name].borderColor===rgb(palette['control-border']),prefix+' '+name+' control color') }
-  for (const name of ['primary','secondary','utility']) check(m[name].height >= Math.max(mode.control,coarse?44:0)-.1,prefix+' '+name+' height')
+  check(JSON.stringify(m.actions)===JSON.stringify(contract.welcome.normalActions),prefix+' exactly three canonical welcome actions'); check(m.rescueHidden,prefix+' rescue absent from ordinary welcome');
+  for (const name of ['secondary','demo','utility']) { close(m[name].borderWidth,1,prefix+' '+name+' control border'); check(m[name].borderColor===rgb(palette['control-border']),prefix+' '+name+' control color') }
+  for (const name of ['primary','secondary','demo','utility']) check(m[name].height >= Math.max(mode.control,coarse?44:0)-.1,prefix+' '+name+' height')
+  close(m.primary.width,m.secondary.width,prefix+' open/create shared width'); close(m.primary.width,m.demo.width,prefix+' open/demo shared width');
   close(m.card.x+m.card.width/2,m.viewport[0]/2,prefix+' horizontally centered')
   const available=m.viewport[1]-mode.header
   if (m.card.height+2*mode.outerPadding<=available) close(m.card.y+m.card.height/2,mode.header+available/2,prefix+' safe center')
@@ -60,11 +77,34 @@ try {
       if (brand==='filmerra'&&[1440,390,320].includes(viewport[0])&&viewport[1]!==480) await page.screenshot({path:resolve(out,`welcome-${viewport[0]}-${theme}.png`),fullPage:true,animations:'disabled',caret:'hide'})
     }
   }
-  await page.setViewportSize({width:320,height:480}); await ready(page,{theme:'dark',state:'recovery'})
-  await welcomeGeometry(page,{state:'recovery',viewport:[320,480]})
-  check(await page.locator('#recovery').evaluate(n=>n.scrollWidth<=n.clientWidth+1),'long recovery filename wraps'); check(await page.locator('#recovery').evaluate(n=>n.getBoundingClientRect().bottom < document.querySelector('.welcome-actions').getBoundingClientRect().top),'recovery actions before file choices')
-  await page.getByRole('button',{name:'Review recovery example'}).click(); check(await page.locator('dialog').isVisible(),'recovery action opens reachable example'); await page.keyboard.press('Escape')
-  check(await page.locator('#inspect-recovery').evaluate(n=>document.activeElement===n),'dialog Escape restores actual opener')
+  // Legacy rescue is exceptional, not embedded in the ordinary welcome card.
+  for (const [width,height] of [[1440,900],[390,640],[320,480]]) for (const theme of contract.themes) {
+    await page.setViewportSize({width,height}); await ready(page,{theme,state:'rescue'})
+    check(await page.locator('#rescue').isVisible() && !await page.locator('#welcome').isVisible(),'separate rescue view '+width+theme)
+    check(await page.locator('h1:visible').count()===1,'single rescue heading '+width+theme)
+    check(JSON.stringify(await page.locator('#rescue button').allTextContents())===JSON.stringify(contract.welcome.rescueActions),'rescue has only safe example export/save-as/back '+width+theme)
+    check(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'rescue no document overflow '+width+theme)
+    if(width===320) await page.screenshot({path:resolve(out,`rescue-${width}-${theme}.png`),fullPage:true,animations:'disabled',caret:'hide'})
+    check(await page.locator('#recovery-name').evaluate(n=>n.getBoundingClientRect().width<=document.querySelector('#rescue').clientWidth),'long preserved filename wraps '+width+theme)
+    for (const id of ['download-recovery','save-recovery','back-to-welcome']) check(await page.locator('#'+id).evaluate(n=>n.getBoundingClientRect().height)>=(width<960?44:40),'rescue action height '+id+width)
+    await page.locator('#save-recovery').click(); check(await page.locator('dialog').isVisible(),'save-as explains real write requirement'); await page.keyboard.press('Escape')
+    check(await page.locator('#save-recovery').evaluate(n=>document.activeElement===n),'rescue dialog Escape restores opener')
+    const downloadPromise = page.waitForEvent('download'); await page.locator('#download-recovery').click(); const download=await downloadPromise
+    check(download.suggestedFilename()==='erra-recovery-example.json','honest synthetic export filename')
+    const downloaded=await readFile(await download.path(),'utf8')
+    check(downloaded==='{\n  "synthetic": true,\n  "records": [{"title": "Preserved example", "count": 24}]\n}\n','synthetic export preserves exact original bytes')
+    const preservedText=await page.locator('#recovery-name').textContent()
+    await page.locator('#back-to-welcome').click(); check(await page.locator('#welcome').isVisible()&&!await page.locator('#rescue').isVisible(),'Back returns to ordinary welcome')
+    check(await page.locator('#welcome-title').evaluate(n=>document.activeElement===n),'Back restores destination heading focus')
+    check(await page.locator('#recovery-name').textContent()===preservedText,'Back keeps synthetic preserved copy reference')
+    await welcomeGeometry(page,{afterRescue:true,width,theme})
+    await page.locator('#open-file').click(); await page.keyboard.press('Escape'); await page.locator('#create-file').click(); await page.keyboard.press('Escape')
+    check(await page.locator('#recovery-name').textContent()===preservedText,'ordinary action examples do not erase rescue')
+    await page.reload(); check(await page.locator('#rescue').isVisible()&&!await page.locator('#welcome').isVisible(),'explicit unresolved-data fixture scenario restores separate rescue on refresh')
+    check(await page.locator('#recovery-name').textContent()===preservedText,'synthetic rescue scenario retains its preserved-copy reference after refresh')
+  }
+  await ready(page,{state:'rescue-unsupported'}); check(await page.locator('#save-recovery').isDisabled() && await page.locator('#download-recovery').isEnabled(),'unsupported rescue can export without a file handle'); await page.locator('#back-to-welcome').click(); check(await page.locator('#open-file').isDisabled()&&await page.locator('#create-file').isDisabled(),'Back preserves unsupported normal file state')
+  await ready(page,{state:'recovery'}); check(await page.locator('#rescue').isVisible()&&!await page.locator('#welcome').isVisible(),'old fixture URL now selects separate rescue, not an embedded fourth action')
   await ready(page,{state:'unsupported'}); await page.keyboard.press('Tab'); check(await page.locator('.skip-link').evaluate(n=>document.activeElement===n),'first Tab skip to content'); await page.keyboard.press('Enter'); check(await page.locator('main').evaluate(n=>document.activeElement===n),'skip focuses main'); check(await page.locator('main:visible').count()===1&&await page.locator('h1:visible').count()===1,'one visible main and heading'); check(await page.locator('#open-file').isDisabled()&&await page.locator('#create-file').isDisabled(),'unsupported file actions disabled')
   check(await page.locator('#unsupported').isVisible(),'unsupported explanation visible'); check(await page.locator('#open-file').getAttribute('aria-describedby')==='unsupported'&&await page.locator('#create-file').getAttribute('aria-describedby')==='unsupported','unsupported accessible description')
   await page.locator('#demo').click(); check(await page.locator('#editing').isVisible(),'demo reaches synthetic editing'); check(await page.locator('#editing-title').evaluate(n=>document.activeElement===n),'explicit demo transition focuses heading'); check(await page.locator('h1:visible').count()===1,'one visible heading after demo')
@@ -113,6 +153,37 @@ try {
     assert(detected.length>0,'Regression oracle did not reject '+name)
     mutationChecks.push({name,detected})
   }
+  const before=issues.length, countBefore=measurements.length
+  await page.locator('.welcome-actions').evaluate(n=>{ const b=document.createElement('button'); b.id='injected-fourth-action'; b.textContent='Continue'; n.append(b) })
+  await welcomeGeometry(page,{mutation:'fourth welcome action'})
+  const detected=issues.splice(before); measurements.splice(countBefore)
+  await page.locator('#injected-fourth-action').evaluate(n=>n.remove())
+  assert(detected.some(message=>message.includes('exactly three canonical welcome actions')),'Regression oracle did not reject a fourth welcome action')
+  mutationChecks.push({name:'fourth welcome action',detected})
+  for (const prefix of ['', '/erra-reference']) {
+    const failures=[]
+    const responses=response=>{if(!response.ok())failures.push(response.url()+': '+response.status())}
+    page.on('response',responses)
+    await page.goto(origin+prefix+'/examples/patterns.html?theme=dark'); await page.evaluate(()=>document.fonts.ready)
+    await welcomeGeometry(page,{hosting:prefix||'root'})
+    await page.locator('#demo').click(); check(await page.locator('#editing').isVisible(),'served demo script works at '+prefix)
+    const entryUrl = page.url()
+    await page.locator('#count-display').click(); await page.locator('#count-input').fill('31'); await page.keyboard.press('Enter'); await page.waitForFunction(()=>document.querySelector('#count-display').textContent==='31')
+    await page.locator('#review-tab').click(); check(await page.locator('#editing').isVisible()&&await page.locator('#ai-review').isVisible(),'local navigation retains the selected synthetic session at '+prefix)
+    check(await page.locator('#ai-review').evaluate(n=>getComputedStyle(n).gap==='12px'&&getComputedStyle(n).paddingTop==='16px'),'independent AI-review panel geometry retained at '+prefix)
+    await page.locator('#library-tab').click(); check(await page.locator('#count-display').innerText()==='31'&&!await page.locator('#ai-review').isVisible(),'local navigation retains changed synthetic data at '+prefix)
+    check(page.url()===entryUrl,'demo and local navigation leave entry URL clean at '+prefix)
+    const other = await context.newPage(); await other.goto(entryUrl); await other.evaluate(()=>document.fonts.ready)
+    check(await other.locator('#welcome').isVisible()&&!await other.locator('#editing').isVisible(),'fresh tab requires explicit entry at '+prefix)
+    check(await page.locator('#editing').isVisible()&&await page.locator('#count-display').innerText()==='31','another tab does not replace existing synthetic session at '+prefix)
+    await other.close()
+    await page.reload(); await page.evaluate(()=>document.fonts.ready)
+    check(await page.locator('#welcome').isVisible()&&!await page.locator('#editing').isVisible(),'normal refresh returns to welcome at '+prefix)
+    await welcomeGeometry(page,{refresh:prefix||'root'})
+    await page.locator('#demo').click(); check(await page.locator('#count-display').innerText()==='24','fresh explicit demo entry starts with original synthetic value at '+prefix)
+    check(failures.length===0,'all reference assets served at '+prefix+': '+failures.join('; '))
+    page.off('response',responses)
+  }
   await context.close()
   const touch=await fresh({viewport:{width:1440,height:900},hasTouch:true}); await ready(touch.page,{}); await welcomeGeometry(touch.page,{coarse:true},true); await touch.context.close()
   // Chromium default-font preference, not a root CSS override, changes rem media queries.
@@ -129,4 +200,5 @@ try {
   await writeFile(resolve(out,'results.json'),JSON.stringify({browser:browser.version(),assertions,measurements,issues,pageErrors,mutationChecks},null,2))
   if(issues.length)console.error(issues.slice(0,30))
   await browser.close()
+  await new Promise(done=>server.close(done))
 }

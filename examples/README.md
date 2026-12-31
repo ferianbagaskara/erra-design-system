@@ -6,7 +6,7 @@ Use the navigation pattern controls to choose 1–5, 8, long/localized labels or
 
 ## Interaction patterns
 
-Open [patterns.html](patterns.html) for the additive v1.1 welcome and inline-editing reference. Query examples: `?state=recovery`, `?state=unsupported`, `?view=editing&theme=dark&brand=gimerra`. All values are synthetic. File actions explain the required production path rather than pretending to open a real file. The integer count demonstrates Enter/blur, Escape, no-op, invalid input and simulated asynchronous failure/conflict. It is not a persistence adapter or finance validator.
+Open [patterns.html](patterns.html) for the additive v1.1 welcome and inline-editing reference. The ordinary welcome has exactly Open existing file, Create new file and Try demo in one group. Query examples: `?state=rescue` (or the retained `?state=recovery` alias), `?state=rescue-unsupported`, `?state=unsupported`, `?view=editing&theme=dark&brand=gimerra`. All values are synthetic. Entering Try demo does not change the URL or persist an active selection: a normal launch or refresh returns to welcome. The explicit `?view=editing` query intentionally selects the synthetic editor for fixture testing and is not an app session-resume mechanism. Ordinary file actions explain the required production path rather than pretending to open a real file. The separate rescue screen downloads an explicitly synthetic JSON example, explains save-as, and returns to welcome without deleting its in-memory copy. It never appears as a fourth ordinary welcome choice. The integer count demonstrates Enter/blur, Escape, no-op, invalid input and simulated asynchronous failure/conflict. It is not a persistence adapter or finance validator.
 
 ### Automated browser verification
 

@@ -13,7 +13,8 @@
     "subtitleGap":8,
     "actionsGap":8,
     "actionsTop":20,
-    "demoTop":20,
-    "demoPadding":16
+    "demoHelpTop":8,
+    "normalActions":["Open existing file","Create new file","Try demo"],
+    "rescueActions":["Download recovery example","Save recovery to new file","Back to welcome"]
   }
 }

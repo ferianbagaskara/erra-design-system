@@ -1,5 +1,13 @@
 # Changelog
 
+## Unpublished three-action welcome refinement
+
+- Standardized ordinary welcome on Open existing file, Create new file and Try demo in one action group, without Continue, recent files, recovery controls or sample downloads.
+- Moved genuine legacy-data preservation into a separate exceptional export/save-as rescue reference; Back preserves the copy and restores welcome focus. In-session failure/conflict recovery remains intact. Clean launch, refresh and completed Close / Switch require explicit file selection in the three file-only apps; no remembered-handle auto-open. Normal in-session navigation retains the selected file.
+- Added machine-readable welcome policy and regression coverage for exact actions, unsupported browsers, rescue isolation, synthetic download, Back, clean-session reset and portable root/subpath hosting.
+- Documented safe app-scoped PWA retirement and pre-cutover export requirements without changing deployment settings or making PWA an Erra requirement.
+- Canonical token bytes and runtime dependencies remain unchanged. This local candidate is not a release or proof of production-app storage safety.
+
 ## Unpublished navigation bar refinement
 
 - Both horizontal navigation bars max out at four visible items including More; five or more use at most three stable priority destinations plus More.

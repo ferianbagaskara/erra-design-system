@@ -5,6 +5,7 @@ This repository owns shared visual and interaction standards, not application bu
 ## Read by task
 - **Tokens/theme/geometry:** [DESIGN.md](DESIGN.md), [tokens.json](tokens.json).
 - **Navigation or responsiveness:** [docs/navigation.md](docs/navigation.md).
+- **Welcome, recovery migration or file-entry changes:** [docs/patterns.md](docs/patterns.md), then [docs/qa-checklist.md](docs/qa-checklist.md); distinguish ordinary entry from exceptional data rescue.
 - **Component/interaction/accessibility:** [docs/components.md](docs/components.md), [docs/patterns.md](docs/patterns.md).
 - **Adoption, overrides, version changes:** [docs/adoption.md](docs/adoption.md).
 - **Verification or app comparison:** [docs/qa-checklist.md](docs/qa-checklist.md), [docs/baseline-validation.md](docs/baseline-validation.md).

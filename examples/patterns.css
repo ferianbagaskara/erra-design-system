@@ -29,17 +29,19 @@ input, select { width: 100%; min-width: 0; min-height: var(--pattern-control); p
 main { min-height: calc(100dvh - var(--pattern-header)); padding: 32px var(--pattern-gutter); display: flex; flex-direction: column; justify-content: safe center; align-items: center; }
 .welcome-card { width: 100%; max-width: 560px; padding: var(--pattern-padding); border-radius: var(--pattern-radius); }
 .subtitle { margin-top: 8px; line-height: 21px; color: var(--erra-color-muted); }
-.welcome-actions { margin-top: 20px; display: grid; gap: 8px; }
-.demo-section { border-top: 1px solid var(--erra-color-border); margin-top: 20px; padding-top: 16px; display: grid; gap: 8px; }
+.welcome-actions, .rescue-actions { margin-top: 20px; display: grid; gap: 8px; }
+#demo-help { margin-top: 8px; }
+.rescue-name { margin-top: 16px; overflow-wrap: anywhere; }
+#rescue-help, #rescue-feedback:not(:empty) { margin-top: 12px; }
 .privacy { display: flex; align-items: flex-start; gap: 8px; margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--erra-color-border); }
 .privacy-copy { min-width: 0; display: grid; gap: 4px; }
+.review-panel { padding: 16px; border-radius: 16px; background: var(--erra-color-elevated); display: grid; gap: 12px; margin-top: 20px; overflow-wrap: anywhere; }
+.review-panel p { line-height: 21px; }
 .welcome-card button svg, .privacy > svg { flex: none; width: 16px; height: 16px; }
 .welcome-card button span { min-width: 0; overflow-wrap: anywhere; }
 .privacy > svg { margin-top: 1px; }
 .meta { color: var(--erra-color-muted); font-size: 12px; line-height: 18px; overflow-wrap: anywhere; }
 #welcome-feedback:not(:empty), #unsupported { margin-top: 12px; }
-.recovery { padding: 16px; border-radius: 16px; background: var(--erra-color-elevated); display: grid; gap: 12px; margin-top: 20px; overflow-wrap: anywhere; }
-.recovery p { line-height: 21px; }
 body[data-view="editing"] main { justify-content: flex-start; padding-inline: 0; }
 .editing-frame { display: grid; gap: 16px; }
 .page-heading { display: grid; gap: 8px; }
